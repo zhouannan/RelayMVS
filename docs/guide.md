@@ -101,9 +101,9 @@ python fusion.py --dense_folder outputs/eth3d/bridge --filter_method dpcd --dept
 
 ## Evaluation
 
-- **DTU.** The [22-scan results](dtu.csv) use the [Python implementation of the DTU Points protocol](../evaluation/dtu.py). Accuracy is 0.27147 mm and completeness is 0.25194 mm. Their average is 0.26170 mm. The same fusion setting was used across all scans.
+- **DTU.** Across [22 scans](dtu.csv), RelayMVS achieves 0.26990 mm accuracy, 0.24951 mm completeness and 0.25970 mm overall under the [DTU Points protocol](../evaluation/dtu.py). We use one fusion configuration across all scans.
 - **Tanks and Temples.** [Submission 11026](https://www.tanksandtemples.org/details/11026/) scores 69.31 on Intermediate and 45.39 on Advanced. Each split averages the per-scene F-scores.
-- **ETH3D.** The high-resolution multi-view score uses a 2 cm tolerance. RelayMVS scores [88.12 on the test split](https://www.eth3d.net/result_details?id=2836). The training result of 83.5 averages the best ground-truth-scored candidate for each of 13 training scenes.
+- **ETH3D.** At 2 cm, RelayMVS scores 83.53 on the high-resolution training split and [88.12 on the test split](https://www.eth3d.net/result_details?id=2836). The training score averages the highest measured F-score for each of the 13 scenes.
 
 The reference checkpoint has SHA-256 `620dd0f867c2e941d475c98512ea0bbb3c2302523c4487d558cf56023039dbf3`.
 

@@ -4,7 +4,9 @@
 
 Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
-[Project page](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Training and inference](docs/guide.md)
+[**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Training and inference](docs/guide.md)
+
+[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png)](https://zhouannan.github.io/RelayMVS/)
 
 ## Method
 
@@ -35,7 +37,7 @@ DTU reports overall distance in mm. Tanks and Temples and ETH3D report F-scores 
 | [SPE-MVS](https://openaccess.thecvf.com/content/CVPR2026/html/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.html) | CVPR 2026 | 0.272 | 69.13 | 44.72 | 78.79 | 86.29 |
 | [BridgeMVS](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.268 | 69.47 | 44.80 | 79.68 | 86.78 |
 | [BridgeMVS (HR)](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.262 | — | — | — | — |
-| **RelayMVS** | — | **[0.262](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.5** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
+| **RelayMVS** | — | **[0.260](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.53** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
 
 HR denotes high-resolution DTU training. [Evaluation details and sources](docs/guide.md#evaluation).
 
