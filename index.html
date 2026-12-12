@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MR-MVS · Multi-view stereo with monocular guidance</title>
-  <meta name="description" content="MR-MVS combines multi-view geometry and monocular shape for depth estimation. Explore the architecture, code and results on DTU, Tanks and Temples and ETH3D.">
-  <meta property="og:image" content="https://zhouannan.github.io/MR-MVS/figures/01_Framework.png">
+  <title>RelayMVS · Relaying Calibrated Multi-View Evidence along Monocular Surfaces</title>
+  <meta name="description" content="Relaying Calibrated Multi-View Evidence along Monocular Surfaces. Explore RelayMVS and its results on DTU, Tanks and Temples and ETH3D.">
+  <meta property="og:title" content="RelayMVS · Relaying Calibrated Multi-View Evidence along Monocular Surfaces">
+  <meta property="og:url" content="https://zhouannan.github.io/RelayMVS/">
+  <meta property="og:image" content="https://zhouannan.github.io/RelayMVS/figures/01_Framework.png">
   <link rel="stylesheet" href="site.css">
   <script src="figures.js" defer></script>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <a class="brand" href="#top" aria-label="MR-MVS home">
+    <a class="brand" href="#top" aria-label="RelayMVS home">
       <svg viewBox="0 0 54 36" width="48" height="32" aria-hidden="true">
         <g stroke-width="2.2" stroke-linejoin="round" fill="none">
           <path d="M4 29 22 5 50 29Z" stroke="#326c95"/>
@@ -21,24 +23,24 @@
         <g fill="#17314c"><circle cx="4" cy="29" r="3.6"/><circle cx="50" cy="29" r="3.6"/></g>
         <circle cx="22" cy="5" r="4" fill="#326c95"/><circle cx="34" cy="11" r="4" fill="#008379"/>
       </svg>
-      MR-MVS
+      RelayMVS
     </a>
     <nav aria-label="Main">
       <a href="#method">Method</a>
       <a href="#results">Results</a>
-      <a class="code" href="https://github.com/zhouannan/MR-MVS">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="code" href="https://github.com/zhouannan/RelayMVS">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
 <main class="wrap" id="top">
   <div class="byline">
-    <h1>Monocular Guidance with <span>Multi-view</span> <span>Geometry Optimization</span> for <span>Multi-view</span> Stereo</h1>
+    <h1>Relaying Calibrated <span>Multi-View</span> Evidence along Monocular Surfaces</h1>
     <p><span>Annan Zhou</span> <span>Yeduozi Yao</span> <span>Li Wang</span> <span>Shanding Ye</span> <span>Pengwei Zhou</span> <span>Jian Yao</span></p>
   </div>
   <section id="method" aria-label="Method">
     <div class="controls">
       <nav aria-label="Method figures" class="switcher">
-        <a href="figures/01_Framework.png" data-figure="0" data-title="Coarse-to-fine depth estimation" data-copy="A feature pyramid supplies four scales of matching features. At each scale, MR-MVS builds a cost volume and estimates a depth distribution. The next scale searches a narrower interval around a selected surface." aria-current="true">Overview</a>
+        <a href="figures/01_Framework.png" data-figure="0" data-title="Coarse-to-fine depth estimation" data-copy="A feature pyramid supplies four scales of matching features. At each scale, RelayMVS builds a cost volume and estimates a depth distribution. The next scale searches a narrower interval around a selected surface." aria-current="true">Overview</a>
         <a href="figures/02_View_Evidence.png" data-figure="1" data-title="Triangulation-Calibrated Evidence" data-copy="Two source views can both give sharp matches and still disagree on depth. TCE uses the projected displacement between depth hypotheses to weight each view. A second branch estimates pixel reliability from the views and the regularized matching scores.">TCE</a>
         <a href="figures/03_Probability_Consensus.png" data-figure="2" data-title="Structure-Consensus Prior" data-copy="On a slanted surface, neighboring pixels have different depths. SCP uses monocular depth ratios to map each neighbor’s distribution onto the target ray. Reliable neighbors can then vote for the same surface without flattening its slope.">SCP</a>
         <a href="figures/04_Layered_Hand_Off.png" data-figure="3" data-title="Layered Surface Hand-off" data-copy="At a depth boundary, interpolation can put the next search window between two surfaces. LSH tests near and far proposals against the interpolated center using finer-scale features. If the evidence is inconclusive, it keeps the original center.">LSH</a>
@@ -57,16 +59,16 @@
       </a>
       <figcaption aria-live="polite">
         <h2 id="caption">Coarse-to-fine depth estimation</h2>
-        <p id="explanation">A feature pyramid supplies four scales of matching features. At each scale, MR-MVS builds a cost volume and estimates a depth distribution. The next scale searches a narrower interval around a selected surface.</p>
+        <p id="explanation">A feature pyramid supplies four scales of matching features. At each scale, RelayMVS builds a cost volume and estimates a depth distribution. The next scale searches a narrower interval around a selected surface.</p>
       </figcaption>
     </figure>
   </section>
   <section id="results" aria-labelledby="score-heading">
     <div class="results-heading">
       <h2 id="score-heading">Benchmark results</h2>
-      <a href="https://github.com/zhouannan/MR-MVS/blob/main/docs/guide.md#evaluation">Evaluation details ↗</a>
+      <a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/guide.md#evaluation">Evaluation details ↗</a>
     </div>
-    <p class="lead">Compared with MVSFormer++, MR-MVS gains <strong>2.28</strong> points on Intermediate, <strong>3.69</strong> on Advanced and <strong>5.13</strong> on the ETH3D test set.</p>
+    <p class="lead">Compared with MVSFormer++, RelayMVS gains <strong>2.28</strong> points on Intermediate, <strong>3.69</strong> on Advanced and <strong>5.13</strong> on the ETH3D test set.</p>
     <div class="benchmarks" role="group" aria-label="Select benchmark" hidden>
       <button type="button" data-set="dtu" aria-pressed="true">DTU</button>
       <button type="button" data-set="tanks" aria-pressed="false">T&amp;T</button>
@@ -90,7 +92,7 @@
             <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.pdf#page=7">SPE-MVS</a></th><td>0.272</td><td>69.13</td><td>44.72</td><td>78.79</td><td>86.29</td></tr>
             <tr><th scope="row"><a href="https://arxiv.org/html/2611.30787v1">BridgeMVS</a></th><td>0.268</td><td>69.47</td><td>44.80</td><td>79.68</td><td>86.78</td></tr>
             <tr><th scope="row"><a href="https://arxiv.org/html/2611.30787v1">BridgeMVS (HR)</a></th><td>0.262</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
-            <tr class="ours"><th scope="row"><a href="https://github.com/zhouannan/MR-MVS">MR-MVS</a></th><td><a href="https://github.com/zhouannan/MR-MVS/blob/main/docs/dtu.csv">0.262</a></td><td><a href="https://www.tanksandtemples.org/details/11026/">69.31</a></td><td><a href="https://www.tanksandtemples.org/details/11026/">45.39</a></td><td><a href="https://github.com/zhouannan/MR-MVS/blob/main/docs/guide.md#evaluation">83.5</a></td><td><a href="https://www.eth3d.net/result_details?id=2836">88.12</a></td></tr>
+            <tr class="ours"><th scope="row"><a href="https://github.com/zhouannan/RelayMVS">RelayMVS</a></th><td><a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/dtu.csv">0.262</a></td><td><a href="https://www.tanksandtemples.org/details/11026/">69.31</a></td><td><a href="https://www.tanksandtemples.org/details/11026/">45.39</a></td><td><a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/guide.md#evaluation">83.5</a></td><td><a href="https://www.eth3d.net/result_details?id=2836">88.12</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -99,9 +101,9 @@
 </main>
 <footer>
   <div class="wrap">
-    <strong>MR-MVS</strong>
-    <a href="https://github.com/zhouannan/MR-MVS/blob/main/docs/guide.md">Training and inference</a>
-    <a href="https://github.com/zhouannan/MR-MVS">Source code</a>
+    <strong>RelayMVS</strong>
+    <a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/guide.md">Training and inference</a>
+    <a href="https://github.com/zhouannan/RelayMVS">Source code</a>
     <a href="legacy.html">Earlier work</a>
   </div>
 </footer>

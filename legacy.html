@@ -4,10 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-    content="MR-MVS: Monocular Guidance with Multi-view Geometry Optimization for Multi-view Stereo">
+    content="RelayMVS · Earlier experiments">
   <meta name="keywords" content="MVS, Multi-view Stereo, Monocular Depth, Geometry Optimization">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MR-MVS: Monocular Guidance with Multi-view Geometry Optimization</title>
+  <title>RelayMVS · Earlier experiments</title>
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
@@ -40,8 +40,8 @@
       <div class="container is-max-desktop">
         <div class="columns is-centered">
           <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">MR-MVS: Monocular Guidance with Multi-view Geometry Optimization
-              for Multi-view Stereo</h1>
+            <h1 class="title is-1 publication-title">RelayMVS · Earlier experiments</h1>
+            <p class="mb-4"><a href="./">Current method and results</a></p>
             <div class="is-size-5 publication-authors">
               <span class="author-block">Annan Zhou,</span>
               <span class="author-block">Yeduozi Yao,</span>
@@ -89,9 +89,9 @@
         <div class="column is-four-fifths">
           <h2 class="title is-3">Method Overview</h2>
           <figure class="image method-figure">
-            <img src="./static/image/OverviewFramework.png" alt="MR-MVS pipeline figure">
+            <img src="./static/image/OverviewFramework.png" alt="RelayMVS pipeline figure">
           </figure>
-          <p class="has-text-grey">Figure: Overall pipeline of MR-MVS.</p>
+          <p class="has-text-grey">Figure: Overall pipeline of RelayMVS.</p>
         </div>
       </div>
     </div>
@@ -138,7 +138,7 @@
                   <td><u>0.281</u></td>
                 </tr>
                 <tr>
-                  <td><strong>MR-MVS (Ours)</strong></td>
+                  <td><strong>RelayMVS (Ours)</strong></td>
                   <td>0.322</td>
                   <td><strong>0.233</strong></td>
                   <td><strong>0.278</strong></td>
@@ -164,7 +164,7 @@
     <div class="container is-max-desktop">
       <div class="comparison-group">
         <h3 class="title is-4 has-text-centered">Depth Comparison</h3>
-        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: MR-MVS.</p>
+        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: RelayMVS.</p>
 
         <div class="columns is-multiline">
           <div class="column is-full">
@@ -179,7 +179,7 @@
             <video controls muted loop playsinline width="100%" class="video-card">
               <source src="./static/mp4/fixed/bowl_mrmvs.mp4" type="video/mp4">
             </video>
-            <p class="has-text-centered has-text-grey">MR-MVS</p>
+            <p class="has-text-centered has-text-grey">RelayMVS</p>
           </div>
 
           <div class="column is-full">
@@ -194,14 +194,14 @@
             <video controls muted loop playsinline width="100%" class="video-card">
               <source src="./static/mp4/fixed/vase_mrmvs.mp4" type="video/mp4">
             </video>
-            <p class="has-text-centered has-text-grey">MR-MVS</p>
+            <p class="has-text-centered has-text-grey">RelayMVS</p>
           </div>
         </div>
       </div>
 
       <div class="comparison-group">
         <h3 class="title is-4 has-text-centered">Render Comparison (Point Cloud)</h3>
-        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: MR-MVS.</p>
+        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: RelayMVS.</p>
 
         <div class="columns is-multiline">
           <div class="column is-full">
@@ -216,7 +216,7 @@
             <video controls muted loop playsinline width="100%" class="video-card">
               <source src="./static/mp4/fixed/bowl_render_mrmvs.mp4" type="video/mp4">
             </video>
-            <p class="has-text-centered has-text-grey">MR-MVS Render</p>
+            <p class="has-text-centered has-text-grey">RelayMVS Render</p>
           </div>
 
 
@@ -232,7 +232,7 @@
             <video controls muted loop playsinline width="100%" class="video-card">
               <source src="./static/mp4/fixed/vacuum_render_mrmvs.mp4" type="video/mp4">
             </video>
-            <p class="has-text-centered has-text-grey">MR-MVS Render</p>
+            <p class="has-text-centered has-text-grey">RelayMVS Render</p>
           </div>
         </div>
       </div>
@@ -281,8 +281,8 @@
             <div class="render-compare-layer" data-method="mvsformerplusplus" title="MVSFormer++ render">
               <img alt="MVSFormer++ render">
             </div>
-            <div class="render-compare-layer" data-method="mrmvs" title="MR-MVS render">
-              <img alt="MR-MVS render">
+            <div class="render-compare-layer" data-method="mrmvs" title="RelayMVS render">
+              <img alt="RelayMVS render">
             </div>
 
             <div class="render-compare-handle" data-handle="1" aria-label="divider 1"></div>
@@ -293,7 +293,7 @@
               <span>TransMVSNet</span>
               <span>GeoMVSNet</span>
               <span>MVSFormer++</span>
-              <span>MR-MVS</span>
+              <span>RelayMVS</span>
             </div>
           </div>
 
