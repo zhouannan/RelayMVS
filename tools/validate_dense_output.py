@@ -26,6 +26,7 @@ def main():
     )
     parser.add_argument("--scene_dir", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--require_support", action="store_true", help="Check consensus-refinement support and positive depth at every pixel")
     args = parser.parse_args()
 
     depth_paths = sorted((args.scene_dir / "depth_est").glob("*.npy"))
@@ -62,6 +63,12 @@ def main():
             raise ValueError(f"{stem}: stage confidence shape mismatch")
         if not np.isfinite(depth).all():
             raise ValueError(f"{stem}: depth contains NaN or Inf")
+        if args.require_support:
+            support = np.load(args.scene_dir / "support" / f"{stem}.npy")
+            if support.shape != depth.shape or not np.isfinite(support).all():
+                raise ValueError(f"{stem}: invalid consensus support grid")
+            if (support < 0).any() or (support > 1).any() or (depth <= 0).any():
+                raise ValueError(f"{stem}: expected positive depth and support in [0, 1]")
 
         intrinsics, extrinsics, depth_parameters = read_camera(
             camera_path
@@ -85,6 +92,8 @@ def main():
         f"positive_depth_values={valid_depth_values}"
     )
     print("pixel grid and camera metadata: OK")
+    if args.require_support:
+        print("positive depth and finite consensus support in [0, 1]: OK")
 
 
 if __name__ == "__main__":

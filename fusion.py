@@ -752,6 +752,12 @@ def dynamic_filter_depth(
     dist_base=4.0,
     rel_diff_base=1300.0,
     allow_camera_rescale=False,
+    point_depth_folder="",
+    sigma_folder="",
+    sigma_gamma=0.0,
+    sigma_weighting=False,
+    single_view_reliability=0.0,
+    point_depth_average=False,
 ):
     plyfilename = os.path.join(dense_folder,depth_folder.split("/")[-1]+'.ply')
     tt_dataset = TTDataset(
@@ -798,6 +804,27 @@ def dynamic_filter_depth(
         )
 
         # ----------------------------
+        # Module 2: triangulation uncertainty (relative depth std) of the reference and of each source,
+        # sampled where the reference pixel lands.  It scales the consistency tolerance of each pair
+        # (--sigma_gamma, relative to the median pixel of the reference) and weights the average.
+        # ----------------------------
+        rel_scale, sigma_ref, sigma_src = None, None, None
+        if sigma_folder:
+            ref_id = int(torch.as_tensor(sample_np["ref_id"]).reshape(-1)[0])
+            id_srcs = list(tt_dataset.pair_data[batch_idx][1][:num_src_views])
+
+            def load_sigma(view):
+                return torch.from_numpy(np.load(os.path.join(
+                    dense_folder, sigma_folder, "{:0>8}.npy".format(view))).astype(np.float32)).to(ref_depth.device)
+
+            sigma_ref = load_sigma(ref_id).view_as(ref_depth).clamp_min(1e-6)
+            srcs = torch.stack([load_sigma(view) for view in id_srcs]).view(1, len(id_srcs), 1, *ref_depth.shape[-2:])
+            sigma_src = fusion.warp_src_maps(ref_depth, srcs, sample['ref_cam'], sample['src_cams']).clamp_min(1e-6)
+            if sigma_gamma:
+                joint = torch.sqrt(sigma_ref.unsqueeze(1) ** 2 + sigma_src ** 2) / (2 ** 0.5 * sigma_ref.median())
+                rel_scale = joint.pow(sigma_gamma).clamp(0.25, 4.0)
+
+        # ----------------------------
         # Apply dynamic geometric-consistency filtering.
         # ----------------------------
         vis_masks, vis_mask = fusion.vis_filter_dynamic(
@@ -805,6 +832,7 @@ def dynamic_filter_depth(
             reproj_xyd,
             dist_base=dist_base,
             rel_diff_base=rel_diff_base,
+            rel_scale=rel_scale,
         )
 
         # ----------------------------
@@ -821,6 +849,35 @@ def dynamic_filter_depth(
         depth_est_averaged = (
             torch.sum(reproj_depth, dim=1, keepdim=True) + ref_depth
         ) / (geo_mask_sum + 1)
+        if sigma_weighting and sigma_ref is not None:
+            # Precision-weighted mean of the consistent views (weight 1 / sigma^2).
+            weight_src = vis_mask.squeeze(2).to(ref_depth.dtype) / sigma_src.squeeze(2) ** 2
+            weight_ref = 1.0 / sigma_ref ** 2
+            depth_est_averaged = (
+                torch.sum(reproj_depth * weight_src, dim=1, keepdim=True) + ref_depth * weight_ref
+            ) / (weight_src.sum(dim=1, keepdim=True) + weight_ref)
+        if point_depth_folder:
+            # The consistency check needs depth maps whose errors are independent across views
+            # (depth_folder); maps refined against the other views (module 3) no longer are, so they
+            # only give the positions of the points that pass.
+            ref_id = int(torch.as_tensor(sample_np["ref_id"]).reshape(-1)[0])
+
+            def load_point_depth(view):
+                return torch.from_numpy(np.load(os.path.join(
+                    dense_folder, point_depth_folder, "{:0>8}.npy".format(view))).astype(np.float32)).to(ref_depth.device)
+
+            point_ref = load_point_depth(ref_id).view_as(ref_depth)
+            depth_est_averaged = point_ref
+            if point_depth_average:
+                # Average the point depths of the sources that the consistency check accepted.
+                id_srcs = list(tt_dataset.pair_data[batch_idx][1][:num_src_views])
+                point_srcs = torch.stack([load_point_depth(view) for view in id_srcs]).view(
+                    1, len(id_srcs), 1, *ref_depth.shape[-2:])
+                point_reproj = fusion.get_reproj_dynamic(
+                    point_ref, point_srcs, sample['ref_cam'], sample['src_cams'])[:, :, -1]
+                accepted = vis_mask.squeeze(2).to(point_reproj.dtype)
+                depth_est_averaged = (torch.sum(point_reproj * accepted, dim=1, keepdim=True) + point_ref) / (
+                    accepted.sum(dim=1, keepdim=True) + 1)
 
 
         geo_mask = geo_mask_sum >= dy_range
@@ -828,6 +885,17 @@ def dynamic_filter_depth(
             geo_mask = torch.logical_or(
                 geo_mask,
                 geo_mask_sums[:, i - 2] >= i
+            )
+        if single_view_reliability > 0:
+            # Module 2: a pixel that few sources can see (occlusion, image border) rarely reaches two
+            # consistent views; if its reliability is high, one source within the tightest tolerance is enough.
+            ref_id = int(torch.as_tensor(sample_np["ref_id"]).reshape(-1)[0])
+            reliability = np.load(os.path.join(dense_folder, "reliability", "{:0>8}.npy".format(ref_id)))
+            if reliability.dtype == np.uint8:
+                reliability = reliability / 255.0
+            reliable = torch.from_numpy(reliability.astype(np.float32)).to(ref_depth.device).view_as(ref_depth)
+            geo_mask = torch.logical_or(
+                geo_mask, (reliable >= single_view_reliability) & (geo_mask_sums[:, :1] >= 1)
             )
 
         # ----------------------------
@@ -1012,6 +1080,42 @@ if __name__ == "__main__":
         default=0.01,
     )
     parser.add_argument(
+        "--point_depth_folder",
+        default="",
+        help="dpcd only: judge consistency on --depth_folder but place the kept points at the depths of "
+        "this folder (e.g. module 3 refined maps, whose errors are correlated across views)",
+    )
+    parser.add_argument(
+        "--point_depth_average",
+        action="store_true",
+        help="with --point_depth_folder: average the point depths of the sources the consistency check accepted, "
+        "instead of taking the reference's alone",
+    )
+    parser.add_argument(
+        "--sigma_folder",
+        default="",
+        help="dpcd only: module 2's relative depth uncertainty per view (sigma/ of test_stage_refine.py)",
+    )
+    parser.add_argument(
+        "--sigma_gamma",
+        type=float,
+        default=0.0,
+        help="with --sigma_folder: scale each pair's relative depth tolerance by (joint sigma / median sigma)^gamma; "
+        "0 keeps one tolerance for every pixel",
+    )
+    parser.add_argument(
+        "--sigma_weighting",
+        action="store_true",
+        help="with --sigma_folder: average the consistent views with weights 1 / sigma^2",
+    )
+    parser.add_argument(
+        "--single_view_reliability",
+        type=float,
+        default=0.0,
+        help="dpcd only: also keep pixels whose module 2 reliability (reliability/) is at least this and that one "
+        "source confirms within the tightest tolerance; 0 = off",
+    )
+    parser.add_argument(
         "--validated_direct_io",
         action="store_true",
         help="Trust validated images_test/cams_test/depth maps to share one pixel grid.",
@@ -1073,4 +1177,10 @@ if __name__ == "__main__":
             dist_base=args.dist_base,
             rel_diff_base=args.rel_diff_base,
             allow_camera_rescale=args.allow_camera_rescale,
+            point_depth_folder=args.point_depth_folder,
+            sigma_folder=args.sigma_folder,
+            sigma_gamma=args.sigma_gamma,
+            sigma_weighting=args.sigma_weighting,
+            single_view_reliability=args.single_view_reliability,
+            point_depth_average=args.point_depth_average,
         )

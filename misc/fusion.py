@@ -152,7 +152,25 @@ def get_reproj_dynamic(ref_depth, srcs_depth, ref_cam, srcs_cam):  # n1hw, nv1hw
     return reproj_xyd
 
 
-def vis_filter_dynamic(ref_depth, reproj_xyd, dist_base=4, rel_diff_base=1300):
+def warp_src_maps(ref_depth, srcs_map, ref_cam, srcs_cam):
+    """Sample per-view maps of the sources (nv1hw) where the reference pixels land, in the same geometry
+    as get_reproj_dynamic (bilinear, zero outside the source image)."""
+    n, v, _, h, w = srcs_map.size()
+    srcs_map_f = srcs_map.reshape(n * v, 1, h, w)
+    srcs_cam_f = srcs_cam.view(n * v, 2, 4, 4)
+    ref_cam_r = ref_cam.unsqueeze(1).repeat(1, v, 1, 1, 1).view(n * v, 2, 4, 4)
+    ref_depth_f = ref_depth.unsqueeze(1).repeat(1, v, 1, 1, 1).view(n * v, 1, h, w)
+    idx_img = get_pixel_grids(h, w, ref_depth.device).unsqueeze(0)
+    ref_idx_world = idx_cam2world(idx_img2cam(idx_img, ref_depth_f, ref_cam_r), ref_cam_r)
+    warp_coord = idx_cam2img(idx_world2cam(ref_idx_world, srcs_cam_f), srcs_cam_f)[..., :2, 0]
+    proj_xy = torch.stack((warp_coord[..., 0] / ((w - 1) / 2) - 1, warp_coord[..., 1] / ((h - 1) / 2) - 1), dim=-1)
+    warped = F.grid_sample(srcs_map_f, proj_xy, mode='bilinear', padding_mode='zeros', align_corners=True)
+    return warped.view(n, v, 1, h, w)
+
+
+def vis_filter_dynamic(ref_depth, reproj_xyd, dist_base=4, rel_diff_base=1300, rel_scale=None):
+    """rel_scale (optional, broadcastable to nv1hw): per-pixel factor on the relative depth thresholds,
+    e.g. from the triangulation uncertainty of the two views (fusion.py --sigma_gamma)."""
     device = reproj_xyd.device
     n, v, _, h, w = reproj_xyd.size()
     xy = get_pixel_grids(h, w, device).permute(3, 2, 0, 1).unsqueeze(1)[:, :, :2]  # 112hw
@@ -161,6 +179,8 @@ def vis_filter_dynamic(ref_depth, reproj_xyd, dist_base=4, rel_diff_base=1300):
 
     dist_thred = torch.arange(2,v+1).reshape(1,1,-1,1,1).repeat(n,v,1,1,1).to(device) / dist_base
     relative_dist_thred = torch.arange(2,v+1).reshape(1,1,-1,1,1).repeat(n,v,1,1,1).to(device) / rel_diff_base
+    if rel_scale is not None:
+        relative_dist_thred = relative_dist_thred * rel_scale
     masks = torch.min(corrd_diff<dist_thred, depth_diff < relative_dist_thred) # [n,v,v-1, h,w]
     mask = masks[:,:,-1:,:,:] # [n,v,1,h,w]
 

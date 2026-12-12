@@ -392,7 +392,7 @@ class CostRegNet(nn.Module):
 
     def forward(self, x, *kwargs):
         import torch.utils.checkpoint as cp
-        x = cp.checkpoint(self.forward_once, x)
+        x = cp.checkpoint(self.forward_once, x, use_reentrant=False) if torch.is_grad_enabled() else self.forward_once(x)
         return x
 
     def forward_once(self, x, *kwargs):
@@ -488,7 +488,7 @@ class CostRegNet3D(nn.Module):
     def forward(self, x, *kwargs):
         import torch.utils.checkpoint as cp
 
-        x = cp.checkpoint(self.forward_once, x)
+        x = cp.checkpoint(self.forward_once, x, use_reentrant=False) if torch.is_grad_enabled() else self.forward_once(x)
         return x
 
     def forward_once(self, x, *kwargs):
@@ -702,6 +702,32 @@ def init_inverse_range(cur_depth, ndepths, device, dtype, H, W):
         inverse_depth_hypo = inverse_depth_max[:, None, :, :] + (inverse_depth_min - inverse_depth_max)[:, None, :, :] * itv
 
     return 1. / inverse_depth_hypo
+
+
+def peak_regression(logits, depth_values, spacing="inverse", curvature_floor=0.25):
+    """Sub-bin depth from the shape of the matching curve around its maximum; [B,D,H,W] -> [B,H,W].
+
+    A parabola through the logits of the best hypothesis and its two neighbours (a Gaussian fit of
+    the probabilities) peaks at k + (L[k-1] - L[k+1]) / (2 (L[k-1] - 2 L[k] + L[k+1])).  The expectation
+    of the softmax moves towards the bin centre as the distribution sharpens, which a cross-entropy
+    trained cascade does more and more; this estimate depends on the shape of the curve only, not on
+    its scale.  Where a neighbour is missing, at either end of the range, it falls back to the
+    expectation over the best bin and the one next to it.
+    """
+    logits = logits.float()
+    bins = logits.shape[1]
+    best = logits.argmax(dim=1, keepdim=True)
+    below = logits.gather(1, (best - 1).clamp_min(0))
+    above = logits.gather(1, (best + 1).clamp_max(bins - 1))
+    curvature = (below - 2.0 * logits.gather(1, best) + above).clamp_max(-curvature_floor)
+    offset = (0.5 * (below - above) / curvature).clamp(-0.5, 0.5)
+    index = torch.arange(bins, device=logits.device, dtype=logits.dtype).view(1, bins, 1, 1)
+    near = torch.softmax(logits, dim=1) * ((index - best).abs() <= 1)
+    local = (near * index).sum(dim=1, keepdim=True) / near.sum(dim=1, keepdim=True)
+    position = torch.where((best > 0) & (best < bins - 1), best.to(logits.dtype) + offset, local)
+    coord = 1.0 / depth_values.float() if spacing == "inverse" else depth_values.float()
+    value = coord[:, :1] + position * (coord[:, -1:] - coord[:, :1]) / max(bins - 1, 1)
+    return (1.0 / value if spacing == "inverse" else value).squeeze(1)
 
 
 def schedule_inverse_range(depth, depth_hypo, ndepths, split_itv, H, W, shift=False):

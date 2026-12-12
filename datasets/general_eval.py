@@ -7,7 +7,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 from torchvision import transforms
 
-from datasets.data_io import read_pfm
+from datasets.data_io import blended_scene_dir, read_pfm, read_view_pairs
 
 
 class MVSDataset(Dataset):
@@ -55,6 +55,10 @@ class MVSDataset(Dataset):
         )
 
         self.scans = self._read_scans(listfile)
+        self.scene_dirs = (
+            {scan: blended_scene_dir(datapath, scan) for scan in self.scans}
+            if self.dataset == "blended" else {}
+        )
         self.interval_scales = {
             scan: (
                 float(interval_scale)
@@ -72,29 +76,21 @@ class MVSDataset(Dataset):
         with open(listfile, "r", encoding="utf-8") as handle:
             return [line.strip() for line in handle if line.strip()]
 
+    def pair_file(self, scan):
+        if scan in self.scene_dirs:
+            return self.scene_dirs[scan] / "cams" / "pair.txt"
+        path = os.path.join(self.datapath, scan, "pair.txt")
+        return path if os.path.isfile(path) else os.path.join(self.datapath, scan, "new_pair.txt")
+
     def _build_list(self):
         metas = []
         for scan in self.scans:
-            pair_file = os.path.join(self.datapath, scan, "pair.txt")
-            if not os.path.isfile(pair_file):
-                pair_file = os.path.join(
-                    self.datapath, scan, "new_pair.txt"
-                )
-            with open(pair_file, "r", encoding="utf-8") as handle:
-                num_viewpoints = int(handle.readline())
-                for _ in range(num_viewpoints):
-                    ref_view = int(handle.readline().strip())
-                    tokens = handle.readline().strip().split()
-                    src_views = [int(value) for value in tokens[1::2]]
-                    if not src_views:
-                        continue
-                    if len(src_views) < self.nviews - 1:
-                        src_views.extend(
-                            [src_views[0]] * (self.nviews - 1 - len(src_views))
-                        )
-                    metas.append(
-                        (scan, ref_view, src_views[: self.nviews - 1])
-                    )
+            for ref_view, src_views in read_view_pairs(self.pair_file(scan)):
+                if not src_views:
+                    continue
+                if self.dataset != "blended" and len(src_views) < self.nviews - 1:
+                    src_views.extend([src_views[0]] * (self.nviews - 1 - len(src_views)))
+                metas.append((scan, ref_view, src_views[: self.nviews - 1]))
         print(
             f"dataset {self.mode} metas: {len(metas)} "
             f"interval_scale: {self.interval_scales}"
@@ -104,7 +100,9 @@ class MVSDataset(Dataset):
     def __len__(self):
         return len(self.metas)
 
-    def _image_path(self, scan, view_id):
+    def _image_path(self, scan, view_id, light=None):
+        if self.dataset == "blended":
+            return self.scene_dirs[scan] / "blended_images" / f"{view_id:08d}.jpg"
         for directory in ("images", "images_test"):
             path = os.path.join(
                 self.datapath, scan, directory, f"{view_id:08d}.jpg"
@@ -116,6 +114,8 @@ class MVSDataset(Dataset):
         )
 
     def _camera_path(self, scan, view_id):
+        if self.dataset == "blended":
+            return str(self.scene_dirs[scan] / "cams" / f"{view_id:08d}_cam.txt")
         if self.dataset == "tt" and self.use_short_range:
             path = os.path.join(
                 self.datapath,
@@ -152,12 +152,12 @@ class MVSDataset(Dataset):
             return None
         name = f"{view_id:08d}.npy"
         candidates = (
-            os.path.join(self.mono_depths_path, name),
             os.path.join(
                 self.mono_depths_path, scan, "mono_depth", name
             ),
             os.path.join(self.mono_depths_path, scan, name),
-            os.path.join(self.datapath, scan, "mono_depth", name),
+            os.path.join(self.mono_depths_path, name),
+            os.path.join(self.scene_dirs.get(scan, os.path.join(self.datapath, scan)), "mono_depth", name),
         )
         for path in candidates:
             if os.path.isfile(path):
@@ -224,15 +224,26 @@ class MVSDataset(Dataset):
         )
         return image, intrinsics
 
-    def prepare_mono_depth(self, depth, source_padded_hw):
+    def prepare_mono_depth(self, depth, source_padded_hw, target_hw=None):
+        """Monocular depth on the image grid; target_hw = (height, width), default the requested size."""
+        target_h, target_w = target_hw or (self.max_h, self.max_w)
         depth = np.asarray(depth, dtype=np.float32)
         padded_h, padded_w = source_padded_hw
         if self.dataset == "tt" and depth.shape == (padded_h - 8, padded_w):
             depth = np.pad(depth, ((4, 4), (0, 0)), mode="edge")
-        if depth.shape != (self.max_h, self.max_w):
+        valid = np.isfinite(depth) & (depth > 0)
+        if not valid.all():
+            depth = np.where(valid, depth, 0)
+            if depth.shape != (target_h, target_w):
+                size = (target_w, target_h)
+                mass = cv2.resize(valid.astype(np.float32), size, interpolation=cv2.INTER_LINEAR)
+                nearest = cv2.resize(valid.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
+                values = cv2.resize(depth, size, interpolation=cv2.INTER_LINEAR)
+                return np.where(nearest, values / np.maximum(mass, 1e-8), 0)
+        if depth.shape != (target_h, target_w):
             depth = cv2.resize(
                 depth,
-                (self.max_w, self.max_h),
+                (target_w, target_h),
                 interpolation=cv2.INTER_LINEAR,
             )
         return depth
@@ -312,6 +323,14 @@ class MVSDataset(Dataset):
 
     def __getitem__(self, index):
         scan, ref_view, src_views = self.metas[index]
+        sample = self._load_pair(scan, ref_view, src_views)
+        if self.dataset == "dtu":
+            depth, mask = self._read_dtu_ground_truth(scan, ref_view)
+            sample["depth"] = depth
+            sample["mask"] = mask
+        return sample
+
+    def _load_pair(self, scan, ref_view, src_views, light=None):
         view_ids = [ref_view] + src_views
         images = []
         projections = []
@@ -319,7 +338,7 @@ class MVSDataset(Dataset):
         mono_depth = None
 
         for view_index, view_id in enumerate(view_ids):
-            image = self.read_img(self._image_path(scan, view_id))
+            image = self.read_img(self._image_path(scan, view_id, light))
             padded_hw = image.shape[:2]
             intrinsics, extrinsics, depth_min, depth_interval = (
                 self.read_cam_file(
@@ -374,8 +393,4 @@ class MVSDataset(Dataset):
         }
         if mono_depth is not None:
             sample["mono_depth"] = mono_depth
-        if self.dataset == "dtu":
-            depth, mask = self._read_dtu_ground_truth(scan, ref_view)
-            sample["depth"] = depth
-            sample["mask"] = mask
         return sample

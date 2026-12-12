@@ -3,6 +3,8 @@ from collections import OrderedDict
 import numpy as np
 import torch
 
+from models.module import peak_regression
+
 
 def _as_int(value):
     if isinstance(value, torch.Tensor):
@@ -220,6 +222,20 @@ class MultiStageInferencer:
                 "photometric_confidence"
             ].detach().cpu(),
         }
+        # The peak read-out of the last stage, whatever read-out the run uses: fusion can judge
+        # consistency on one read-out and place the points with the other (fusion.py --point_depth_folder).
+        if "prob_volume_pre" in final_stage and "depth_values" in final_stage:
+            spacing = getattr(self.model.fusions[-1], "spacing", "inverse") if hasattr(self.model, "fusions") else "inverse"
+            result["depth_peak"] = peak_regression(
+                final_stage["prob_volume_pre"].detach(), final_stage["depth_values"].detach(), spacing
+            ).float().cpu()
+        # MR-MVS v2: per-view uncertainty and reliability for the refinement.
+        if "sigma_rel" in final_stage:
+            result["sigma_rel"] = final_stage["sigma_rel"].detach().float().cpu()
+        if "reliability_cum" in outputs:
+            result["reliability"] = (
+                outputs["reliability_cum"].detach().float().cpu()
+            )
         if keep_visibility:
             result["pre_output"] = {
                 "vis_list": [
@@ -252,6 +268,8 @@ class MultiStageInferencer:
         source_views,
         depth_map,
         pre_output,
+        sigma_map=None,
+        reliability_map=None,
     ):
         valid_entries = [
             (position, source)
@@ -300,6 +318,23 @@ class MultiStageInferencer:
         visibility = self._to_device_dict(
             {"vis_list": selected_visibility}
         )
+        # MR-MVS v2 extras; each one is optional for the consensus refinement.
+        refine_views = [ref_view] + valid_sources
+        # Ablation "refine_evidence": module 3 without module 2's uncertainty and reliability
+        # (it falls back to its floor uncertainty and full reliability).
+        use_evidence = "refine_evidence" not in getattr(self.model, "ablation", ())
+        if use_evidence and sigma_map and all(view in sigma_map for view in refine_views):
+            visibility["sigmas"] = torch.cat(
+                [sigma_map[view] for view in refine_views], dim=0
+            ).to(self.device, non_blocking=True)
+        if use_evidence and reliability_map and ref_view in reliability_map:
+            visibility["reliability"] = reliability_map[ref_view].to(
+                self.device, non_blocking=True
+            )
+        if mono_depths is not None and mono_depths[ref_local] is not None:
+            mono_stage = mono_depths[ref_local].get(f"stage{self.num_stages}")
+            if mono_stage is not None:
+                visibility["mono"] = self._to_device(mono_stage)
 
         refined = self._time_cuda_call(
             "refine",
@@ -312,7 +347,10 @@ class MultiStageInferencer:
                 stage_idx=self.num_stages - 1,
             ),
         )
-        return refined.detach().cpu()
+        support = visibility.get("support")
+        return refined.detach().cpu(), (
+            None if support is None else support.detach().cpu()
+        )
 
     @torch.no_grad()
     def run(
@@ -338,6 +376,10 @@ class MultiStageInferencer:
         confidence_map = {}
         stage_confidence_map = {}
         visibility_map = {}
+        sigma_map = {}
+        reliability_map = {}
+        support_map = {}
+        peak_map = {}
         for pair_index, (ref, sources) in enumerate(pairs, start=1):
             if len(pairs) >= 10 and (
                 pair_index == 1
@@ -364,14 +406,23 @@ class MultiStageInferencer:
             depth_map[ref] = result["depth"]
             confidence_map[ref] = result["confidence"]
             stage_confidence_map[ref] = result["stage_4_confidence"]
+            if "sigma_rel" in result:
+                sigma_map[ref] = result["sigma_rel"]
+            if "reliability" in result:
+                reliability_map[ref] = result["reliability"]
+            if "depth_peak" in result:
+                peak_map[ref] = result["depth_peak"]
             if "pre_output" in result:
                 visibility_map[ref] = result["pre_output"]
 
         refined_count = 0
+        # Consensus scores refer to the original estimate and its uncertainty.
+        # Keep the source estimates independent of chunk and reference order.
+        source_depths = depth_map.copy() if self.model.stage_refine_mode == "consensus" else depth_map
         for ref, sources in main_pairs:
             if ref not in depth_map or ref not in visibility_map:
                 continue
-            depth_map[ref] = self._refine(
+            refined = self._refine(
                 imgs_cpu=imgs_cpu,
                 projections=projections,
                 mono_depths=mono_depths,
@@ -379,9 +430,16 @@ class MultiStageInferencer:
                 view_local=view_local,
                 ref_view=ref,
                 source_views=sources,
-                depth_map=depth_map,
+                depth_map=source_depths,
                 pre_output=visibility_map[ref],
+                sigma_map=sigma_map,
+                reliability_map=reliability_map,
             )
+            if isinstance(refined, tuple):
+                refined, support = refined
+                if support is not None:
+                    support_map[ref] = support
+            depth_map[ref] = refined
             refined_count += 1
         print(
             f"[MR-MVS] final-stage refine: "
@@ -394,6 +452,29 @@ class MultiStageInferencer:
                 "depth": depth_map[ref],
                 "confidence": confidence_map[ref],
                 "stage_4_confidence": stage_confidence_map[ref],
+                **(
+                    {"support": support_map[ref]}
+                    if ref in support_map
+                    else {}
+                ),
+                # module 2: lowest stage reliability, an alternative fusion filter
+                **(
+                    {"reliability": reliability_map[ref]}
+                    if ref in reliability_map
+                    else {}
+                ),
+                # module 2: relative depth uncertainty of the last stage, for uncertainty-aware fusion
+                **(
+                    {"sigma_rel": sigma_map[ref]}
+                    if ref in sigma_map
+                    else {}
+                ),
+                # peak read-out of the network (before any refinement), for --point_depth_folder
+                **(
+                    {"depth_peak": peak_map[ref]}
+                    if ref in peak_map
+                    else {}
+                ),
             }
             for ref, _ in main_pairs
             if ref in depth_map

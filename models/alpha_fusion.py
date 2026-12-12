@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -67,7 +67,7 @@ class AlphaNet(nn.Module):
         nn.init.constant_(self.head_alpha.bias, init_alpha_bias)
         nn.init.constant_(self.head_sigma.bias, 0.0)
 
-    def forward(self, features: Tensor) -> tuple[Tensor, Tensor]:
+    def forward(self, features: Tensor) -> Tuple[Tensor, Tensor]:
         hidden = self.body(features)
         alpha = torch.sigmoid(self.head_alpha(hidden))
         sigma_bins = F.softplus(self.head_sigma(hidden)) + 1e-6

@@ -105,7 +105,7 @@ class Attention(nn.Module):
 
 class MemEffAttention(Attention):
     def forward(self, x: Tensor, attn_bias=None, return_attn=False, positions=None):
-        if not XFORMERS_AVAILABLE:
+        if not XFORMERS_AVAILABLE or not x.is_cuda:
             assert attn_bias is None, "xFormers is required for nested tensors usage"
             return super().forward(x)
 
@@ -141,7 +141,7 @@ class MemEffAttention(Attention):
 class FlashAttention2(Attention):
     def forward(self, x: Tensor, attn_bias=None, positions=None, return_attn=False):
 
-        if not FLASH_AVAILABLE:
+        if not FLASH_AVAILABLE or not x.is_cuda or x.dtype not in (torch.float16, torch.bfloat16):
             assert attn_bias is None, "FLASH-ATTENTION2 is required for nested tensors usage"
             return super().forward(x)
 
@@ -226,10 +226,6 @@ class CrossAttention(nn.Module):
 
 class CrossFlashAttention2(CrossAttention):
     def forward(self, x: Tensor, key=None, value=None, **kwargs):
-
-        if not FLASH_AVAILABLE:
-            raise NotImplementedError("FLASH-ATTENTION2 is not working!")
-
         B, N, C = x.shape
         key = x if key is None else key
         value = x if value is None else value
@@ -249,7 +245,13 @@ class CrossFlashAttention2(CrossAttention):
             softmax_scale = self.scale * math.log(N, self.train_avg_length)
 
         # out: (batch_size, seqlen, nheads, headdim)
-        x = flash_attn_func(q, k, v, dropout_p=dropout_p, softmax_scale=softmax_scale, causal=False)
+        if FLASH_AVAILABLE and q.is_cuda and q.dtype in (torch.float16, torch.bfloat16):
+            x = flash_attn_func(q, k, v, dropout_p=dropout_p, softmax_scale=softmax_scale, causal=False)
+        else:
+            x = F.scaled_dot_product_attention(
+                q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2),
+                dropout_p=dropout_p, scale=softmax_scale,
+            ).transpose(1, 2)
         x = x.reshape([B, N, C])
 
         x = self.proj(x)

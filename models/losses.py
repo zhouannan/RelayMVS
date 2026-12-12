@@ -85,6 +85,133 @@ def global_relative_depth_ranking_loss(
     return F.relu(violation).mean()
 
 
+def ground_truth_bin(depth_values, depth_gt, inverse_depth):
+    """Bin that contains the ground truth, in the stored order of the volume.
+
+    depth_values: [B,D,H,W]; depth_gt: [B,H,W].
+    Returns index [B,H,W] (long) and in_range [B,H,W] (bool), using the same
+    half-interval convention as the cross-entropy loss below.
+    """
+    values = torch.flip(depth_values, dims=[1]) if inverse_depth else depth_values
+    gt = depth_gt.unsqueeze(1)
+    half = torch.abs(values[:, 1:] - values[:, :-1]) / 2
+    half = torch.cat([half, half[:, -1:]], dim=1)
+    low = values[:, :1] - half[:, :1]
+    high = values[:, -1:] + half[:, -1:]
+    in_range = ((gt >= low) & (gt <= high)).squeeze(1)
+    index = ((values + half) <= gt).to(torch.float32).sum(dim=1).to(torch.long)
+    index = torch.clamp_max(index, values.shape[1] - 1)
+    if inverse_depth:
+        index = values.shape[1] - 1 - index
+    return index, in_range
+
+
+def _masked_bce(logit, target, select):
+    """BCE with logits over the selected pixels; 0 (still attached) if none."""
+    logit = logit.to(torch.float32)
+    if int(select.sum()) == 0:
+        return 0.0 * logit.sum()
+    return F.binary_cross_entropy_with_logits(
+        logit[select], target[select].to(torch.float32), reduction="mean"
+    )
+
+
+def evidence_losses(stage_key, stage_inputs, depth_gt, mask, inverse_depth, cfg):
+    """Direct supervision for the MR-MVS v2 modules (v1 had none).
+
+    reliability : BCE of the reliability head against "the multi-view argmax
+                  is within one bin of the truth" (a truth outside the range
+                  counts as wrong, which is what the next stage needs to know).
+    vote        : negative log of the vote mass in the three bins around the
+                  truth, weighted by how much reliable support the votes had.
+    gate        : BCE of the two gate logits against what an oracle would do:
+                  temper MVS and switch the prior on where MVS is wrong and
+                  the votes are right; leave both alone where MVS is right.
+    """
+    losses = {}
+    valid = mask > 0.5
+    raw_logits = stage_inputs.get("raw_logits")
+    if raw_logits is None:
+        return losses
+    depth_values = stage_inputs["depth_values"]
+    bins = depth_values.shape[1]
+    gt_index, in_range = ground_truth_bin(depth_values, depth_gt, inverse_depth)
+    mvs_index = raw_logits.detach().argmax(dim=1)
+    mvs_right = in_range & ((mvs_index - gt_index).abs() <= 1)
+
+    reliability_logit = stage_inputs.get("reliability_logit")
+    weight = float(cfg.get("reliability", 0.0))
+    if reliability_logit is not None and weight > 0:
+        losses[f"{stage_key}_reliability"] = weight * _masked_bce(
+            reliability_logit.squeeze(1), mvs_right, valid
+        )
+
+    consensus = stage_inputs.get("consensus")
+    if consensus is None:
+        return losses
+    votes = consensus.votes.to(torch.float32)
+    saturation = consensus.saturation.detach().squeeze(1).to(torch.float32)
+    supported = valid & in_range & (consensus.mono_valid.squeeze(1) > 0)
+
+    weight = float(cfg.get("vote", 0.0))
+    if weight > 0:
+        window = torch.zeros_like(votes[:, 0])
+        for offset in (-1, 0, 1):
+            index = (gt_index + offset).clamp(0, bins - 1)
+            inside = ((gt_index + offset) >= 0) & ((gt_index + offset) <= bins - 1)
+            window = window + votes.gather(1, index.unsqueeze(1)).squeeze(1) * inside
+        pixel_weight = saturation * supported
+        nll = -torch.log(window + 1e-3)
+        losses[f"{stage_key}_vote"] = weight * (
+            (nll * pixel_weight).sum() / (pixel_weight.sum() + 1e-6)
+        )
+
+    weight = float(cfg.get("gate", 0.0))
+    if weight > 0 and consensus.beta_logit is not None:
+        vote_index = votes.detach().argmax(dim=1)
+        voted = saturation > float(cfg.get("gate_min_support", 0.2))
+        vote_right = in_range & voted & ((vote_index - gt_index).abs() <= 1)
+        fix = valid & ~mvs_right & vote_right
+        temper_select = fix | (valid & mvs_right)
+        beta_select = fix | (valid & mvs_right & voted & ~vote_right)
+        losses[f"{stage_key}_gate"] = weight * (
+            _masked_bce(consensus.temper_logit.squeeze(1), fix, temper_select)
+            + _masked_bce(consensus.beta_logit.squeeze(1), fix, beta_select)
+        )
+    return losses
+
+
+def precision_losses(stage_key, stage_inputs, depth_gt, mask, depth_interval, cfg):
+    """Sub-interval supervision of the last stage (cross-entropy stops at the bin).
+
+    L1 in depth intervals over the valid pixels that the regressed depth, the continuous depth used
+    at inference (`depth_regressed`), already puts in the right mode (error below `clip` intervals):
+    precision : of that regressed depth;
+    surface   : of the surface-refined depth inside its training window (models/surface_refine.py).
+    """
+    losses = {}
+    regressed = stage_inputs.get("depth_regressed")
+    if regressed is None:
+        regressed = (stage_inputs["prob_volume"].float() * stage_inputs["depth_values"].float()).sum(dim=1)
+    regressed = regressed.float()
+    truth = depth_gt.float()
+    scale = 1.0 / depth_interval.float()[:, None, None]
+    error = (regressed - truth).abs() * scale
+    inlier = (mask > 0.5) & (error.detach() < float(cfg.get("clip", 1.0)))
+    weight = float(cfg.get("regressed", 0.0))
+    if weight > 0:
+        losses[f"{stage_key}_precision"] = weight * (
+            error[inlier].mean() if bool(inlier.any()) else 0.0 * regressed.sum())
+    weight = float(cfg.get("surface", 0.0))
+    if weight > 0 and "surface_depth" in stage_inputs:
+        refined = stage_inputs["surface_depth"].float()
+        top, left, rows, cols = stage_inputs["surface_window"]
+        crop = (slice(None), slice(top, top + rows), slice(left, left + cols))
+        error = ((refined - truth[crop]).abs() * scale)[inlier[crop]]
+        losses[f"{stage_key}_surface"] = weight * (error.mean() if error.numel() else 0.0 * refined.sum())
+    return losses
+
+
 def get_multi_stage_losses(loss_args, depth_types, outputs, depth_gt_ms, mask_ms,
                            depth_interval, inverse_depth):
     depth_loss_weights = loss_args['dlossw']
@@ -146,7 +273,8 @@ def get_multi_stage_losses(loss_args, depth_types, outputs, depth_gt_ms, mask_ms
             final_mask = final_mask.to(torch.bool)
             gt_index_volume = gt_index_volume[final_mask]  # [N,]
             prob_volume_pre = prob_volume_pre.permute(0, 2, 3, 1)[final_mask, :]  # [B,H,W,D]->[N,D]
-            depth_loss = F.cross_entropy(prob_volume_pre, gt_index_volume, reduction='mean')
+            # A valid crop can still put every GT pixel outside a fine-stage range.
+            depth_loss = F.cross_entropy(prob_volume_pre, gt_index_volume, reduction='sum') / max(gt_index_volume.numel(), 1)
             # depth_loss = torch.sum(depth_loss * final_mask) / (torch.sum(final_mask) + 1e-6)
             loss_dict[stage_key] = depth_loss_weights[stage_idx] * depth_loss
         elif depth_type == 'reg':
@@ -187,8 +315,25 @@ def get_multi_stage_losses(loss_args, depth_types, outputs, depth_gt_ms, mask_ms
         else:
             raise NotImplementedError(f"Not implemented {depth_type}")
 
+        v2_cfg = loss_args.get("v2_losses", {})
+        if v2_cfg:
+            loss_dict.update(
+                evidence_losses(
+                    stage_key,
+                    stage_inputs,
+                    depth_gt_ms[stage_key],
+                    mask_ms[stage_key],
+                    inverse_depth,
+                    v2_cfg,
+                )
+            )
+
         if global_rel_enabled and ((stage_idx + 1) in global_rel_stage_set):
             pred_depth = stage_inputs.get("depth", None)
+            if v2_cfg and depth_type == "ce":
+                # The CE training depth is an argmax. Use its differentiable
+                # expectation for the auxiliary ranking loss.
+                pred_depth = (stage_inputs["prob_volume"].float() * stage_inputs["depth_values"]).sum(1)
             mono_depth = stage_inputs.get("mono_depth", None)
             if pred_depth is not None and mono_depth is not None:
                 valid_mask = (mask_ms[stage_key] > 0.5)
@@ -211,6 +356,11 @@ def get_multi_stage_losses(loss_args, depth_types, outputs, depth_gt_ms, mask_ms
                 )
                 loss_dict[f"{stage_key}_global_rel"] = global_rel_weight * rel_loss
 
+    precision_cfg = loss_args.get("precision_loss", {})
+    if precision_cfg and stage_keys:
+        last = stage_keys[-1]
+        loss_dict.update(precision_losses(
+            last, outputs[last], depth_gt_ms[last], mask_ms[last], depth_interval, precision_cfg))
     return loss_dict
 
 

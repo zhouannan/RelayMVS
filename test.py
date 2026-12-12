@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from datasets.data_loaders import DTULoader
-from datasets.data_io import write_cam
+from datasets.data_io import blended_scene_dir, write_cam
 from models.checkpoint import load_model_checkpoint
 from utils import init_model
 
@@ -91,9 +91,14 @@ def save_prediction(
     save_image_and_camera(scene_root, view_id, image, camera)
 
 
-def copy_pair_file(testpath, scan, outdir):
+def copy_pair_file(testpath, scan, outdir, dataset=None):
     destination = os.path.join(outdir, scan, "pair.txt")
     if os.path.isfile(destination):
+        return
+    if dataset == "blended":
+        source = blended_scene_dir(testpath, scan) / "cams" / "pair.txt"
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        shutil.copyfile(source, destination)
         return
     for name in ("pair.txt", "new_pair.txt"):
         source = os.path.join(testpath, scan, name)
@@ -106,6 +111,8 @@ def copy_pair_file(testpath, scan, outdir):
 
 @torch.no_grad()
 def run(args):
+    if args.base_init:
+        torch.manual_seed(args.seed)
     config = load_config(args.config)
     model_args = config["arch"]["args"]
     model_args["stage_refine_iters"] = 0
@@ -116,12 +123,16 @@ def run(args):
             "alpha_scale"
         ] = args.alpha_scale
 
+    consensus = config["arch"]["args"].get("consensus_fusion", {}).get("enabled", False)
+    if consensus and args.mono_depths_path is None:
+        args.mono_depths_path = args.testpath
     model = init_model(config)
     load_model_checkpoint(
         model,
         args.model,
         alpha_checkpoint_path=args.alpha_checkpoint,
-        require_alpha=args.mono_depths_path is not None,
+        require_alpha=args.mono_depths_path is not None and not consensus,
+        base_initialization=args.base_init,
     )
     device = torch.device("cuda")
     model = model.to(device).eval()
@@ -201,7 +212,7 @@ def run(args):
         for item_index in range(depths.shape[0]):
             filename = sample["filename"][item_index]
             scan = filename.split("/")[0]
-            copy_pair_file(args.testpath, scan, args.outdir)
+            copy_pair_file(args.testpath, scan, args.outdir, args.dataset)
             view_id = int(
                 filename.rsplit("/", 1)[-1].split("{")[0]
             )
@@ -236,6 +247,8 @@ def build_parser():
     )
     parser.add_argument("--config", default="config/mr_mvs_tnt.json")
     parser.add_argument("--model", required=True)
+    parser.add_argument("--base_init", action="store_true", help="Evaluate freshly initialized v2 heads on a plain MVSFormer++ base")
+    parser.add_argument("--seed", type=int, default=123, help="Seed for freshly initialized v2 heads")
     parser.add_argument("--alpha_checkpoint", default=None)
     parser.add_argument("--vit_path", default=None)
     parser.add_argument("--testpath", required=True)
@@ -247,7 +260,7 @@ def build_parser():
         help="Omit this argument to run the MVSFormer++ baseline",
     )
     parser.add_argument(
-        "--dataset", choices=("tt", "dtu", "eth3d"), default="tt"
+        "--dataset", choices=("tt", "dtu", "eth3d", "blended"), default="tt"
     )
     parser.add_argument("--num_view", type=int, default=5)
     parser.add_argument("--numdepth", type=int, default=192)

@@ -341,6 +341,13 @@ class Trainer(BaseTrainer):
                                           "thres14mm_error": Thres_metrics(depth_est, depth_gt, mask > 0.5, di * 14)}
 
                     scalar_outputs = tensor2float(scalar_outputs)
+                    if "evidence" in outputs.get("stage1", {}):
+                        # MR-MVS v2: can the evidence tell right from wrong
+                        # among the pixels max-probability calls confident?
+                        from models.evidence import evidence_diagnostic
+                        scalar_outputs.update(
+                            evidence_diagnostic(outputs, depth_gt_ms, mask_ms, self.inverse_depth)
+                        )
                     image_outputs = {"pred_depth": outputs['refined_depth'][0:1] * mask[0:1], "gt_depth": depth_gt[0:1], "ref_img": imgs[0:1, 0]}
 
                     self.valid_metrics.update(scalar_outputs)

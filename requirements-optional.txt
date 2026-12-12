@@ -1,3 +1,5 @@
 # Optional CUDA attention kernels. MR-MVS falls back to PyTorch operators.
 xformers>=0.0.23
 flash-attn>=2.5
+# Public T&T laser evaluation (the hidden-test screen uses SciPy).
+open3d>=0.16

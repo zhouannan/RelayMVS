@@ -2,6 +2,25 @@ import re
 import sys
 
 import numpy as np
+from pathlib import Path
+
+
+def blended_scene_dir(root, scan):
+    """Resolve both the original BlendedMVS layout and nested HR extractions."""
+    directory = Path(root) / scan
+    for _ in range(3):
+        if (directory / "cams" / "pair.txt").is_file():
+            return directory
+        directory = directory / scan
+    raise FileNotFoundError(f"Missing BlendedMVS cams/pair.txt under {Path(root) / scan}")
+
+
+def read_view_pairs(path):
+    with open(path, encoding="utf-8") as handle:
+        for _ in range(int(handle.readline())):
+            ref = int(handle.readline())
+            entries = handle.readline().split()
+            yield ref, [int(value) for value in entries[1::2]]
 
 
 def read_pfm(filename):

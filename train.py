@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 
 import torch
@@ -163,6 +164,15 @@ def main_worker(local_rank, args, config):
             f"rank={rank}/{args.world_size} gpu={local_rank}"
         )
 
+    if config["trainer"].get("scope") in ("new_modules", "finetune"):
+        from trainer.incremental import run
+        try:
+            run(local_rank, rank, args, config)
+        finally:
+            if args.ddp:
+                dist.destroy_process_group()
+        return
+
     train_loaders, val_loaders, train_sampler = _build_loaders(
         config, rank, args.world_size
     )
@@ -231,7 +241,15 @@ def main_worker(local_rank, args, config):
         debug=args.debug,
     )
     trainer.start_epoch = start_epoch
-    trainer.train()
+    if args.eval_only:
+        # Validation only, e.g. the MR-MVS v2 evidence diagnostic on a
+        # pretrained checkpoint (prints the auroc_* entries).
+        metrics = trainer._valid_epoch(start_epoch - 1)
+        if rank == 0:
+            for key in sorted(metrics):
+                print(f"{key}: {float(metrics[key]):.4f}")
+    else:
+        trainer.train()
 
     if writer is not None:
         writer.close()
@@ -241,12 +259,13 @@ def main_worker(local_rank, args, config):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Train MR-MVS AlphaNet on MVSFormer++"
+        description="Train MR-MVS on a pretrained MVSFormer++ backbone"
     )
     parser.add_argument("-c", "--config", required=True)
     parser.add_argument("-e", "--exp_name", default=None)
-    parser.add_argument("-r", "--resume", default=None)
-    parser.add_argument(
+    weights = parser.add_mutually_exclusive_group()
+    weights.add_argument("-r", "--resume", default=None)
+    weights.add_argument(
         "--pretrained",
         default=None,
         help="MVSFormer++ or merged checkpoint used for initialization",
@@ -254,12 +273,31 @@ def build_parser():
     parser.add_argument("-d", "--device", default=None)
     parser.add_argument("--data_path", default=None)
     parser.add_argument("--mono_depths_path", default=None)
+    parser.add_argument("--vit_path", help="Optional separate DINOv2 checkpoint")
+    parser.add_argument("--dtu_root")
+    parser.add_argument("--blended_root")
+    parser.add_argument("--dtu_mono_root")
+    parser.add_argument("--blended_mono_root")
+    parser.add_argument("--image_size", nargs=2, type=int, metavar=("H", "W"))
+    parser.add_argument("--num_views", type=int)
+    parser.add_argument("--blended_train_views", type=int,
+                        help="Training views for both BlendedMVS resolutions, including the reference")
+    parser.add_argument("--blended_samples_per_epoch", type=int,
+                        help="Number of paired BlendedMVS samples per epoch, including any repeated references")
+    parser.add_argument("--num_workers", type=int)
     parser.add_argument("--nodes", type=int, default=1)
     parser.add_argument("--node_rank", type=int, default=0)
     parser.add_argument("--master_addr", default="127.0.0.1")
     parser.add_argument("--master_port", default="1122")
     parser.add_argument("--ddp", action="store_true")
     parser.add_argument("--debug", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke_test", action="store_true", help="Check a training and validation batch per dataset without optimizer steps or checkpoints")
+    mode.add_argument(
+        "--eval_only",
+        action="store_true",
+        help="Run one validation pass and print the metrics, without training",
+    )
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--batch_size", "--bs", type=int, default=None)
     return parser
@@ -267,19 +305,30 @@ def build_parser():
 
 if __name__ == "__main__":
     parser = build_parser()
-    config = ConfigParser.from_args(parser, options=[])
     args = parser.parse_args()
-
-    if args.lr is not None:
-        config["optimizer"]["args"]["lr"] = args.lr
-    if args.batch_size is not None:
-        config["data_loader"][0]["args"]["batch_size"] = args.batch_size
-    if args.data_path:
-        config["data_loader"][0]["args"]["datapath"] = args.data_path
-    if args.mono_depths_path:
-        config["data_loader"][0]["args"][
-            "mono_depths_path"
-        ] = args.mono_depths_path
+    if args.device is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = args.device
+    with open(args.config, encoding="utf-8") as handle:
+        config = json.load(handle)
+    if config["trainer"].get("scope") in ("new_modules", "finetune"):
+        from trainer.incremental import apply_overrides
+        apply_overrides(config, args)
+    else:
+        if args.blended_train_views is not None or args.blended_samples_per_epoch is not None:
+            parser.error("BlendedMVS sampling options require the supervised MR-MVS trainer")
+        if args.smoke_test:
+            parser.error("--smoke_test requires config/mr_mvs_v2_mixed.json")
+        config = ConfigParser.from_args(args, options=[])
+        if args.lr is not None:
+            config["optimizer"]["args"]["lr"] = args.lr
+        if args.batch_size is not None:
+            config["data_loader"][0]["args"]["batch_size"] = args.batch_size
+        if args.data_path:
+            config["data_loader"][0]["args"]["datapath"] = args.data_path
+        if args.mono_depths_path:
+            config["data_loader"][0]["args"]["mono_depths_path"] = args.mono_depths_path
+        if args.vit_path:
+            config["arch"]["args"]["vit_path"] = args.vit_path
 
     args.gpus_per_node = torch.cuda.device_count()
     if args.gpus_per_node < 1:
