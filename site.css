@@ -23,7 +23,7 @@ img {display:block;max-width:100%;height:auto}
 .skip:focus {position:fixed;z-index:30;top:8px;left:10px;background:white;padding:6px}
 .wrap {width:min(1120px,91%); margin-inline:auto}
 .mast {position:sticky;top:0;z-index:10;background:white;box-shadow:0 1px 0 #12283818}
-.bar,.bar nav,.brand,.repo,.paper-links,.paper-links a,.tools,.tool,.files,.heading,.fig-title,.toolbar,.toolbar a,.toolbar button,.scale,.color-scale,footer .wrap {display:flex; align-items:center}
+.bar,.bar nav,.brand,.repo,.paper-links,.paper-links a,.tools,.tool,.files,.heading,.fig-title,.toolbar,.toolbar button,.scale,.color-scale,footer .wrap {display:flex; align-items:center}
 .bar {min-height:62px;gap:clamp(18px,3vw,42px)}
 .brand {gap:9px;color:var(--navy);font:700 25px var(--paper);letter-spacing:-.8px}
 .brand:hover,.repo:hover,.bar nav a:hover {text-decoration:none}
@@ -89,7 +89,11 @@ h3 {font-size:clamp(21px,2vw,25px);letter-spacing:-.012em}
 .plate p {color:var(--muted);max-width:100ch;margin-top:8px;line-height:1.53}
 .tools {gap:18px;flex:none}
 .tool {gap:6px;white-space:nowrap;font:600 14px/1.4 var(--ui)}
-.plate>a {display:block;cursor:zoom-in;text-align:center}
+.plate>[data-expand] {display:block;width:100%;cursor:zoom-in;text-align:center}
+button.tool {color:var(--green)}
+button.tool:hover {text-decoration:underline;text-underline-offset:4px}
+.no-js button.tool {display:none}
+.no-js .plate>[data-expand] {cursor:auto}
 .plate img {width:100%;margin:auto}
 #studies-scans img {max-width:970px}
 .table-frame {overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
@@ -130,8 +134,8 @@ dialog::backdrop {background:#0a1e32bc}
 .toolbar {padding:8px 12px;border-bottom:1px solid var(--rule)}
 .toolbar h2 {font-size:21px}
 .toolbar .tools {gap:3px}
-.toolbar button,.toolbar a {min-width:36px;min-height:36px;font:500 22px/1 var(--ui);justify-content:center;color:var(--navy);border-radius:4px}
-.toolbar :is(button,a):hover {background:var(--pale);text-decoration:none}
+.toolbar button {min-width:36px;min-height:36px;font:500 22px/1 var(--ui);justify-content:center;color:var(--navy);border-radius:4px}
+.toolbar button:hover {background:var(--pale);text-decoration:none}
 #fit {font-size:14px}
 #viewer {width:96vw}
 .viewport {display:flex;background:#f1f5f7;overflow:auto;overscroll-behavior:contain;height:calc(95dvh - 60px)}
@@ -212,7 +216,7 @@ dialog::backdrop {background:#0a1e32bc}
   dd {margin-bottom:8px}
   .toolbar {padding:6px}
   .toolbar h2 {font-size:16px}
-  .toolbar button,.toolbar a {min-width:31px;min-height:34px}
+  .toolbar button {min-width:31px;min-height:34px}
   #comparison .scale {font-size:14px;padding:8px}
   .names span {font-size:12px}
   .names {padding:6px}

@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://zhouannan.github.io/RelayMVS/figures/teaser.png">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="figures/relay.svg">
-  <link rel="stylesheet" href="site.css?v=e07fig1">
-  <script src="figures.js?v=e07fig1" defer></script>
+  <link rel="stylesheet" href="site.css?v=e07view2">
+  <script src="figures.js?v=e07view2" defer></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -42,7 +42,6 @@
     <p class="authors"><span>Annan Zhou</span> <span>Yeduozi Yao</span> <span>Li Wang</span> <span>Shanding Ye</span> <span>Pengwei Zhou</span> <span>Jian Yao</span></p>
     <div class="paper-links">
       <a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/guide.md"><svg aria-hidden="true"><use href="#sheet"/></svg>Training and inference</a>
-      <a href="figures/RelayMVS-Figures.pdf"><svg aria-hidden="true"><use href="#down"/></svg>Figures (PDF)</a>
     </div>
   </div>
   <figure class="teaser" id="teaser" aria-label="RelayMVS benchmark and depth comparison">
@@ -118,7 +117,7 @@
     </div>
     <figcaption>
       <span class="interactive">Select a method to read its scores. Open either row to compare the depth maps.</span>
-      <a class="tool" href="figures/research/teaser-full.webp" data-expand data-preview="figures/research/teaser.webp" data-name="Benchmark and depth comparison"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Full figure</a>
+      <button type="button" aria-haspopup="dialog" class="tool" data-expand data-preview="figures/research/teaser.webp" data-name="Benchmark and depth comparison"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button>
     </figcaption>
   </figure>
   <section id="method">
@@ -131,38 +130,38 @@
         <a href="#method-remeasurement" id="open-method-remeasurement">Remeasurement</a></nav>
       <figure id="method-overview" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Coarse-to-fine reconstruction</h3><div class="tools"><a class="tool expand" data-expand href="figures/01_Framework.png" aria-label="Enlarge Coarse-to-fine reconstruction"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Coarse-to-fine reconstruction</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Coarse-to-fine reconstruction"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>RelayMVS combines multi-view matches with the relative shape of a monocular depth map. At each of four scales, the network refines the depth distribution and passes a narrower search interval to the next scale.</p>
         </figcaption>
-        <a href="figures/01_Framework.png" data-expand aria-label="View Coarse-to-fine reconstruction at full size"><img loading="lazy" decoding="async" src="figures/research/overview.webp" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine reconstruction"><img loading="lazy" decoding="async" src="figures/research/overview.webp" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></button>
       </figure>
       <figure id="method-tce" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Triangulation-Calibrated Evidence</h3><div class="tools"><a class="tool" href="#studies-evidence">Ablation</a><a class="tool expand" data-expand href="figures/02_View_Evidence.png" aria-label="Enlarge Triangulation-Calibrated Evidence"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Triangulation-Calibrated Evidence</h3><div class="tools"><a class="tool" href="#studies-evidence">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Triangulation-Calibrated Evidence"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Source views can agree on appearance yet disagree on depth. TCE uses parallax to weight views by how well they separate nearby depth hypotheses. It then estimates pixel reliability from the weighted evidence and matching scores.</p>
         </figcaption>
-        <a href="figures/02_View_Evidence.png" data-expand aria-label="View Triangulation-Calibrated Evidence at full size"><img loading="lazy" decoding="async" src="figures/research/tce.webp" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></button>
       </figure>
       <figure id="method-scp" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Structure-Consensus Prior</h3><div class="tools"><a class="tool" href="#studies-horse">Ablation</a><a class="tool expand" data-expand href="figures/03_Probability_Consensus.png" aria-label="Enlarge Structure-Consensus Prior"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Structure-Consensus Prior</h3><div class="tools"><a class="tool" href="#studies-horse">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Structure-Consensus Prior"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Depth changes across a slanted surface. SCP uses monocular depth ratios to align neighboring depth distributions on the target ray. Reliable neighbors can then support the same surface while preserving its slope.</p>
         </figcaption>
-        <a href="figures/03_Probability_Consensus.png" data-expand aria-label="View Structure-Consensus Prior at full size"><img loading="lazy" decoding="async" src="figures/research/scp.webp" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></button>
       </figure>
       <figure id="method-lsh" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Layered Surface Hand-off</h3><div class="tools"><a class="tool" href="#studies-railings">Ablation</a><a class="tool expand" data-expand href="figures/04_Layered_Hand_Off.png" aria-label="Enlarge Layered Surface Hand-off"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Layered Surface Hand-off</h3><div class="tools"><a class="tool" href="#studies-railings">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Layered Surface Hand-off"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>At an occlusion boundary, interpolation can place the next search interval in empty space. LSH compares near and far surface proposals with the interpolated depth using finer-scale features. The selected depth centers the next search.</p>
         </figcaption>
-        <a href="figures/04_Layered_Hand_Off.png" data-expand aria-label="View Layered Surface Hand-off at full size"><img loading="lazy" decoding="async" src="figures/research/lsh.webp" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></button>
       </figure>
       <figure id="method-remeasurement" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Peak remeasurement</h3><div class="tools"><a class="tool expand" data-expand href="figures/05_Remeasurement.png" aria-label="Enlarge Peak remeasurement"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Peak remeasurement</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Peak remeasurement"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>At full resolution, RelayMVS fits a peak to the depth distribution. The same matching head evaluates four new hypotheses around that peak at half the inverse-depth spacing.</p>
         </figcaption>
-        <a href="figures/05_Remeasurement.png" data-expand aria-label="View Peak remeasurement at full size"><img loading="lazy" decoding="async" src="figures/research/remeasurement.webp" width="4800" height="2400" alt="Shared full-resolution matching head and half-step depth hypotheses"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Peak remeasurement"><img loading="lazy" decoding="async" src="figures/research/remeasurement.webp" width="4800" height="2400" alt="Shared full-resolution matching head and half-step depth hypotheses"></button>
       </figure>
     </div>
   </section>
@@ -218,24 +217,24 @@
         <a href="#comparisons-terrace" id="open-comparisons-terrace">ETH3D · Terrace 2</a></nav>
       <figure id="comparisons-scan4" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>DTU scan 4</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=2">PDF</a><a class="tool expand" data-expand href="figures/research/scan4-full.webp" aria-label="Enlarge DTU scan 4"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>DTU scan 4</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge DTU scan 4"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Each column shows the color reconstruction, accuracy and completeness from the same viewpoint. On this scan, RelayMVS reduces the mean distance from reconstructed points to the laser scan from 0.2195 to 0.2054 mm relative to MVSFormer++.</p>
         </figcaption>
-        <a href="figures/research/scan4-full.webp" data-expand aria-label="View DTU scan 4 at full size"><img loading="lazy" decoding="async" src="figures/research/scan4.webp" width="3300" height="1775" alt="Five reconstructions of DTU scan 4, with both directions of point-to-scan error"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View DTU scan 4"><img loading="lazy" decoding="async" src="figures/research/scan4.webp" width="3300" height="1775" alt="Five reconstructions of DTU scan 4, with both directions of point-to-scan error"></button>
       </figure>
       <figure id="comparisons-scan1" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>DTU scan 1</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=11">PDF</a><a class="tool expand" data-expand href="figures/research/scan1-full.webp" aria-label="Enlarge DTU scan 1"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>DTU scan 1</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge DTU scan 1"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Accuracy measures the distance from the reconstruction to the laser scan. Completeness measures the reverse direction. The maps share a color scale from 0 to 0.8 mm.</p>
         </figcaption>
-        <a href="figures/research/scan1-full.webp" data-expand aria-label="View DTU scan 1 at full size"><img loading="lazy" decoding="async" src="figures/research/scan1.webp" width="3300" height="1775" alt="Point clouds and directed distances on DTU scan 1"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View DTU scan 1"><img loading="lazy" decoding="async" src="figures/research/scan1.webp" width="3300" height="1775" alt="Point clouds and directed distances on DTU scan 1"></button>
       </figure>
       <figure id="comparisons-terrace" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Terrace 2 on ETH3D</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=3">PDF</a><a class="tool expand" data-expand href="figures/research/terrace-full.webp" aria-label="Enlarge Terrace 2 on ETH3D"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Terrace 2 on ETH3D</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Terrace 2 on ETH3D"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>The crops isolate a bicycle handlebar and the lattice of a chair back. The methods share a camera and depth scale. RelayMVS reaches an F-score of 95.85% at 2 cm over the full scene.</p>
         </figcaption>
-        <a href="figures/research/terrace-full.webp" data-expand aria-label="View Terrace 2 on ETH3D at full size"><img loading="lazy" decoding="async" src="figures/research/terrace.webp" width="3200" height="1350" alt="Five methods on Terrace 2, with details of a bicycle and chair back"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Terrace 2 on ETH3D"><img loading="lazy" decoding="async" src="figures/research/terrace.webp" width="3200" height="1350" alt="Five methods on Terrace 2, with details of a bicycle and chair back"></button>
       </figure>
     </div>
   </section>
@@ -268,38 +267,38 @@
         <a href="#studies-scans" id="open-studies-scans">Per-scan analysis</a></nav>
       <figure id="studies-evidence" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>View reliability on Tanks and Temples</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=7">PDF</a><a class="tool expand" data-expand href="figures/research/evidence-full.webp" aria-label="Enlarge View reliability on Tanks and Temples"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>View reliability on Tanks and Temples</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge View reliability on Tanks and Temples"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Train, Playground and Horse show depth boundaries against cluttered backgrounds. The middle pair shows minimum confidence across scales, using peak probability without TCE and learned reliability with TCE. The right pair shows the resulting depths.</p>
         </figcaption>
-        <a href="figures/research/evidence-full.webp" data-expand aria-label="View View reliability on Tanks and Temples at full size"><img loading="lazy" decoding="async" src="figures/research/evidence.webp" width="3890" height="1819" alt="Paired confidence and depth maps with and without TCE on Train, Playground and Horse"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View View reliability on Tanks and Temples"><img loading="lazy" decoding="async" src="figures/research/evidence.webp" width="3890" height="1819" alt="Paired confidence and depth maps with and without TCE on Train, Playground and Horse"></button>
       </figure>
       <figure id="studies-horse" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Weak texture and reflections on Horse</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=4">PDF</a><a class="tool expand" data-expand href="figures/research/horse-full.webp" aria-label="Enlarge Weak texture and reflections on Horse"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Weak texture and reflections on Horse</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Weak texture and reflections on Horse"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>The recessed panel has little texture, and the glossy pedestal reflects the sculpture. SCP makes the depth estimates more continuous on both surfaces. Each row uses a shared inverse-depth scale.</p>
         </figcaption>
-        <a href="figures/research/horse-full.webp" data-expand aria-label="View Weak texture and reflections on Horse at full size"><img loading="lazy" decoding="async" src="figures/research/horse.webp" width="3640" height="2146" alt="Pedestal panel, reflected hoof and hind leg with and without SCP"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Weak texture and reflections on Horse"><img loading="lazy" decoding="async" src="figures/research/horse.webp" width="3640" height="2146" alt="Pedestal panel, reflected hoof and hind leg with and without SCP"></button>
       </figure>
       <figure id="studies-railings" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Thin structures on Train and Playground</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=5">PDF</a><a class="tool expand" data-expand href="figures/research/railings-full.webp" aria-label="Enlarge Thin structures on Train and Playground"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Thin structures on Train and Playground</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Thin structures on Train and Playground"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>The handrail and the swing frame span only a few pixels. Selecting a surface before the next search recovers sections of both structures. Each pair uses the same reference and 19 source views.</p>
         </figcaption>
-        <a href="figures/research/railings-full.webp" data-expand aria-label="View Thin structures on Train and Playground at full size"><img loading="lazy" decoding="async" src="figures/research/railings.webp" width="3200" height="1166" alt="Depth along a train handrail and swing frame with and without LSH"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Thin structures on Train and Playground"><img loading="lazy" decoding="async" src="figures/research/railings.webp" width="3200" height="1166" alt="Depth along a train handrail and swing frame with and without LSH"></button>
       </figure>
       <figure id="studies-laser" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Surface coverage on DTU</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=12">PDF</a><a class="tool expand" data-expand href="figures/research/laser-full.webp" aria-label="Enlarge Surface coverage on DTU"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Surface coverage on DTU</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Surface coverage on DTU"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>The colors show distances from laser samples to the reconstructed surface. In the two marked regions, SCP reduces the mean distance from 0.449 to 0.298 mm on scan 75 and from 0.479 to 0.358 mm on scan 118.</p>
         </figcaption>
-        <a href="figures/research/laser-full.webp" data-expand aria-label="View Surface coverage on DTU at full size"><img loading="lazy" decoding="async" src="figures/research/laser.webp" width="3550" height="1773" alt="Laser-to-reconstruction distance on a glossy pepper and a dark sculpture"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Surface coverage on DTU"><img loading="lazy" decoding="async" src="figures/research/laser.webp" width="3550" height="1773" alt="Laser-to-reconstruction distance on a glossy pepper and a dark sculpture"></button>
       </figure>
       <figure id="studies-scans" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>Depth estimates and fused point clouds</h3><div class="tools"><a class="tool" href="data/scan-comparison.csv" download>CSV</a><a class="tool expand" data-expand href="figures/research/scans-full.webp" aria-label="Enlarge Depth estimates and fused point clouds"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>Depth estimates and fused point clouds</h3><div class="tools"><a class="tool" href="data/scan-comparison.csv" download>CSV</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Depth estimates and fused point clouds"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Left, the change in the share of samples within 0.5 mm of the laser surface across nine reference frames per scan. Right, the reduction in Overall distance after fusion across all 49 views. Positive values favor RelayMVS over the re-evaluated MVSFormer++.</p>
         </figcaption>
-        <a href="figures/research/scans-full.webp" data-expand aria-label="View Depth estimates and fused point clouds at full size"><img loading="lazy" decoding="async" src="figures/research/scans.webp" width="3200" height="2178" alt="Changes per scan before and after fusion, relative to the re-evaluated baseline"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Depth estimates and fused point clouds"><img loading="lazy" decoding="async" src="figures/research/scans.webp" width="3200" height="2178" alt="Changes per scan before and after fusion, relative to the re-evaluated baseline"></button>
       </figure>
     </div>
   </section>
@@ -311,24 +310,24 @@
         <a href="#gallery-test" id="open-gallery-test">ETH3D test</a></nav>
       <figure id="gallery-dtu" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>DTU evaluation set</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=8">PDF</a><a class="tool expand" data-expand href="figures/research/dtu-full.webp" aria-label="Enlarge DTU evaluation set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>DTU evaluation set</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge DTU evaluation set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>All 22 scans with the Overall distance in millimeters beneath each reconstruction.</p>
         </figcaption>
-        <a href="figures/research/dtu-full.webp" data-expand aria-label="View DTU evaluation set at full size"><img loading="lazy" decoding="async" src="figures/research/dtu.webp" width="3900" height="2492" alt="Twenty-two DTU reconstructions and per-scan distances"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View DTU evaluation set"><img loading="lazy" decoding="async" src="figures/research/dtu.webp" width="3900" height="2492" alt="Twenty-two DTU reconstructions and per-scan distances"></button>
       </figure>
       <figure id="gallery-training" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>ETH3D training set</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=9">PDF</a><a class="tool expand" data-expand href="figures/research/training-full.webp" aria-label="Enlarge ETH3D training set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>ETH3D training set</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge ETH3D training set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Reconstructions of all 13 training scenes, from the courtyard to the indoor office. The mean F-score at 2 cm is 83.53%.</p>
         </figcaption>
-        <a href="figures/research/training-full.webp" data-expand aria-label="View ETH3D training set at full size"><img loading="lazy" decoding="async" src="figures/research/training.webp" width="3696" height="1871" alt="Point clouds for the 13 ETH3D high-resolution training scenes"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View ETH3D training set"><img loading="lazy" decoding="async" src="figures/research/training.webp" width="3696" height="1871" alt="Point clouds for the 13 ETH3D high-resolution training scenes"></button>
       </figure>
       <figure id="gallery-test" class="plate">
         <figcaption>
-          <div class="fig-title"><h3>ETH3D test set</h3><div class="tools"><a class="tool" href="figures/RelayMVS-Figures.pdf#page=10">PDF</a><a class="tool expand" data-expand href="figures/research/test-full.webp" aria-label="Enlarge ETH3D test set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</a></div></div>
+          <div class="fig-title"><h3>ETH3D test set</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge ETH3D test set"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Reconstructions of all 12 test scenes. The mean F-score at 2 cm is 88.12%.</p>
         </figcaption>
-        <a href="figures/research/test-full.webp" data-expand aria-label="View ETH3D test set at full size"><img loading="lazy" decoding="async" src="figures/research/test.webp" width="3696" height="1713" alt="Point clouds for the 12 ETH3D high-resolution test scenes"></a>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View ETH3D test set"><img loading="lazy" decoding="async" src="figures/research/test.webp" width="3696" height="1713" alt="Point clouds for the 12 ETH3D high-resolution test scenes"></button>
       </figure>
     </div>
   </section>
@@ -337,7 +336,6 @@
   <div class="wrap">
     <strong>RelayMVS</strong>
     <a href="https://github.com/zhouannan/RelayMVS">Source code</a>
-    <a href="figures/RelayMVS-Figures.pdf">Figures</a>
     <a href="legacy.html">Earlier work</a>
     <a href="#top">Back to top ↑</a>
   </div>
@@ -349,7 +347,6 @@
       <button id="minus" aria-label="Zoom out">−</button>
       <button id="fit" aria-label="Fit figure to window">Fit</button>
       <button id="plus" aria-label="Zoom in">+</button>
-      <a id="source" href="figures/research/teaser-full.webp" target="_blank" rel="noopener" aria-label="Open full resolution in a new tab">↗</a>
       <button data-dismiss autofocus aria-label="Close figure"><svg width="19" height="19"><use href="#close"/></svg></button>
     </div>
   </div>

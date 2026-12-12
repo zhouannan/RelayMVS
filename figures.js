@@ -145,24 +145,16 @@ function scale(to, focusX = box.clientWidth/2, focusY = box.clientHeight/2) {
   $("#plus").disabled = zoom >= 8;
   box.classList.toggle("pannable",zoom > 1);
 }
-$$("[data-expand]").forEach(link => link.addEventListener("click",e => {
-  if (modified(e)) return;
-  e.preventDefault();
-  const plate = link.closest(".plate");
-  const photo = plate ? $("img",plate) : null;
-  const title = link.dataset.name || $("h3",plate).textContent;
-  ratio = photo ? photo.getAttribute("width") / photo.getAttribute("height") : 3600/1358;
+$$("[data-expand]").forEach(button => button.addEventListener("click", () => {
+  const plate = button.closest(".plate");
+  const photo = plate && $("img", plate);
+  const title = button.dataset.name || $("h3", plate).textContent;
+  ratio = photo ? photo.getAttribute("width") / photo.getAttribute("height") : 1720/649;
   $("#view-title").textContent = title;
   detail.alt = photo ? photo.alt : title;
-  $("#source").href = link.href;
-  detail.src = link.dataset.preview || photo.src;
-  const full = new Image();
-  full.onload = () => {
-    if (viewer.open && $("#source").href === full.src) detail.src = full.src;
-  };
+  detail.src = button.dataset.preview || photo.src;
   viewer.showModal();
   scale(1);
-  full.src = link.href;
 }));
 $("#fit").onclick = () => scale(1);
 $("#minus").onclick = () => scale(zoom/1.6);
