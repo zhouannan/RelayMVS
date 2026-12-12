@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+    content="MR-MVS: Monocular Guidance with Multi-view Geometry Optimization for Multi-view Stereo">
+  <meta name="keywords" content="MVS, Multi-view Stereo, Monocular Depth, Geometry Optimization">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MR-MVS: Monocular Guidance with Multi-view Geometry Optimization</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+
+<body>
+  <nav class="navbar" role="navigation" aria-label="main navigation">
+    <div class="navbar-brand">
+      <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">MR-MVS: Monocular Guidance with Multi-view Geometry Optimization
+              for Multi-view Stereo</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Annan Zhou,</span>
+              <span class="author-block">Yeduozi Yao,</span>
+              <span class="author-block">Li Wang,</span>
+              <span class="author-block">Shanding Ye,</span>
+              <span class="author-block">Pengwei Zhou,</span>
+              <span class="author-block">Jian Yao</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Accurate depth estimation is fundamental to 3D reconstruction, with multi-view stereo (MVS) being one of
+              the most widely adopted paradigms.
+              However, both traditional and learning-based MVS methods struggle in weakly textured or specular regions,
+              where photometric matching becomes unreliable.
+              In contrast, monocular depth models exhibit strong generalization and robust relative depth prediction,
+              but lack metric scale and multi-view geometric consistency.In this work, we propose a hybrid framework
+              that integrates monocular depth priors into a learning-based MVS pipeline and refines depth estimates
+              through multi-view geometric optimization.
+              By jointly leveraging monocular priors, multi-view feature matching, and geometry-aware refinement, our
+              method produces more reliable depth estimates in challenging real-world scenarios.
+              Extensive experiments demonstrate that the proposed approach consistently improves reconstruction accuracy
+              and completeness, particularly in weakly textured and highly reflective regions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Method Overview</h2>
+          <figure class="image method-figure">
+            <img src="./static/image/OverviewFramework.png" alt="MR-MVS pipeline figure">
+          </figure>
+          <p class="has-text-grey">Figure: Overall pipeline of MR-MVS.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Quantitative Comparison</h2>
+          <div class="table-container">
+            <table class="table is-fullwidth is-striped is-hoverable">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>DTU Acc. ↓</th>
+                  <th>DTU Comp. ↓</th>
+                  <th>DTU Overall ↓</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>TransMVSNet</td>
+                  <td>0.321</td>
+                  <td>0.289</td>
+                  <td>0.305</td>
+                </tr>
+                <tr>
+                  <td>CostFormer</td>
+                  <td><strong>0.301</strong></td>
+                  <td>0.322</td>
+                  <td>0.312</td>
+                </tr>
+                <tr>
+                  <td>GeoMVSNet</td>
+                  <td>0.331</td>
+                  <td>0.259</td>
+                  <td>0.295</td>
+                </tr>
+                <tr>
+                  <td>MVSFormerPlusPlus</td>
+                  <td><u>0.309</u></td>
+                  <td><u>0.252</u></td>
+                  <td><u>0.281</u></td>
+                </tr>
+                <tr>
+                  <td><strong>MR-MVS (Ours)</strong></td>
+                  <td>0.322</td>
+                  <td><strong>0.233</strong></td>
+                  <td><strong>0.278</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <figure class="image is-16by9 comparison-card">
+            <img src="./static/image/VisDTU.png" alt="DTU qualitative visualization">
+          </figure>
+          <p class="has-text-centered has-text-grey">Visualization on DTU benchmark.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="comparison-group">
+        <h3 class="title is-4 has-text-centered">Depth Comparison</h3>
+        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: MR-MVS.</p>
+
+        <div class="columns is-multiline">
+          <div class="column is-full">
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/bowl_mvsformerplusplus.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MVSFormer++</p>
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/bowl_mrmvs.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MR-MVS</p>
+          </div>
+
+          <div class="column is-full">
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/vase_mvsformerplusplus.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MVSFormer++</p>
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/vase_mrmvs.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MR-MVS</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison-group">
+        <h3 class="title is-4 has-text-centered">Render Comparison (Point Cloud)</h3>
+        <p class="has-text-centered has-text-grey scene-desc">Left: MVSFormer++. Right: MR-MVS.</p>
+
+        <div class="columns is-multiline">
+          <div class="column is-full">
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/bowl_render_mvsformerplusplus.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MVSFormer++ Render</p>
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/bowl_render_mrmvs.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MR-MVS Render</p>
+          </div>
+
+
+          <div class="column is-full">
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/vacuum_render_mvsformerplusplus.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MVSFormer++ Render</p>
+          </div>
+          <div class="column is-half">
+            <video controls muted loop playsinline width="100%" class="video-card">
+              <source src="./static/mp4/fixed/vacuum_render_mrmvs.mp4" type="video/mp4">
+            </video>
+            <p class="has-text-centered has-text-grey">MR-MVS Render</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">DTU Render Comparison</h2>
+          <p class="has-text-grey">
+            Select a scan and frame. Drag the three vertical dividers to compare four methods on the same view.
+          </p>
+        </div>
+      </div>
+
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <div class="render-compare-controls">
+            <div class="field">
+              <label class="label">Scene</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="render-scan-select"></select>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Frame</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="render-frame-select"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="render-compare" class="render-compare">
+            <div class="render-compare-layer" data-method="transmvsnet" title="TransMVSNet">
+              <img alt="TransMVSNet render">
+            </div>
+            <div class="render-compare-layer" data-method="geomvsnet" title="GeoMVSNet">
+              <img alt="GeoMVSNet render">
+            </div>
+            <div class="render-compare-layer" data-method="mvsformerplusplus" title="MVSFormer++ render">
+              <img alt="MVSFormer++ render">
+            </div>
+            <div class="render-compare-layer" data-method="mrmvs" title="MR-MVS render">
+              <img alt="MR-MVS render">
+            </div>
+
+            <div class="render-compare-handle" data-handle="1" aria-label="divider 1"></div>
+            <div class="render-compare-handle" data-handle="2" aria-label="divider 2"></div>
+            <div class="render-compare-handle" data-handle="3" aria-label="divider 3"></div>
+
+            <div class="render-compare-labels">
+              <span>TransMVSNet</span>
+              <span>GeoMVSNet</span>
+              <span>MVSFormer++</span>
+              <span>MR-MVS</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              We sincerely thank the <a href="https://nerfies.github.io/">Nerfies</a> project for providing the project page template.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>
