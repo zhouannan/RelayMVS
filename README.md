@@ -22,20 +22,20 @@ At full resolution, [peak remeasurement](docs/figures/05_Remeasurement.png) reus
 
 DTU reports overall distance in mm. Tanks and Temples and ETH3D report F-scores in percent. ETH3D uses the high-resolution multi-view benchmark at 2 cm.
 
-| Method | DTU ↓ | T&T Intermediate ↑ | T&T Advanced ↑ | ETH3D Train ↑ | ETH3D Test ↑ |
-|:---|---:|---:|---:|---:|---:|
-| [CasMVSNet](https://arxiv.org/abs/1912.06378) | 0.355 | 56.84 | 31.12 | — | — |
-| [TransMVSNet](https://arxiv.org/abs/2111.14600) | 0.305 | 63.52 | 37.00 | — | — |
-| [MVSFormer](https://arxiv.org/abs/2208.02541) | 0.289 | 66.37 | 40.87 | 73.44 | 82.85 |
-| [GeoMVSNet](https://github.com/doubleZ0108/GeoMVSNet) | 0.295 | 65.89 | 41.52 | — | — |
-| [MVSFormer++](https://arxiv.org/html/2401.11673v1) (base) | 0.281 | 67.03 | 41.70 | — | 82.99 |
-| [GoMVS](https://arxiv.org/abs/2404.07992) | 0.287 | 66.44 | 43.07 | 79.16 | 85.91 |
-| [MonoMVSNet](https://arxiv.org/abs/2507.11333) | 0.278 | 68.63 | 43.58 | — | 76.49 |
-| [EC-MVSNet](https://ojs.aaai.org/index.php/AAAI/article/download/37972/41934#page=6) | 0.275 | 69.32 | 44.63 | 79.44 | 86.01 |
-| [SPE-MVS](https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.pdf#page=7) | 0.272 | 69.13 | 44.72 | 78.79 | 86.29 |
-| [BridgeMVS](https://arxiv.org/html/2611.30787v1) | 0.268 | 69.47 | 44.80 | 79.68 | 86.78 |
-| [BridgeMVS (HR)](https://arxiv.org/html/2611.30787v1) | 0.262 | — | — | — | — |
-| **RelayMVS** | **[0.262](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.5** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
+| Method | Venue & year | DTU ↓ | T&T Intermediate ↑ | T&T Advanced ↑ | ETH3D Train ↑ | ETH3D Test ↑ |
+|:---|:---|---:|---:|---:|---:|---:|
+| [CasMVSNet](https://openaccess.thecvf.com/content_CVPR_2020/html/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.html) | CVPR 2020 | 0.355 | 56.84 | 31.12 | — | — |
+| [TransMVSNet](https://openaccess.thecvf.com/content/CVPR2022/html/Ding_TransMVSNet_Global_Context-Aware_Multi-View_Stereo_Network_With_Transformers_CVPR_2022_paper.html) | CVPR 2022 | 0.305 | 63.52 | 37.00 | — | — |
+| [MVSFormer](https://mlanthology.org/tmlr/2022/cao2022tmlr-mvsformer/) | TMLR 2022 | 0.289 | 66.37 | 40.87 | 73.44 | 82.85 |
+| [GeoMVSNet](https://openaccess.thecvf.com/content/CVPR2023/html/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.html) | CVPR 2023 | 0.295 | 65.89 | 41.52 | — | — |
+| [MVSFormer++](https://iclr.cc/virtual/2024/poster/17493) (base) | ICLR 2024 | 0.281 | 67.03 | 41.70 | — | 82.99 |
+| [GoMVS](https://openaccess.thecvf.com/content/CVPR2024/html/Wu_GoMVS_Geometrically_Consistent_Cost_Aggregation_for_Multi-View_Stereo_CVPR_2024_paper.html) | CVPR 2024 | 0.287 | 66.44 | 43.07 | 79.16 | 85.91 |
+| [MonoMVSNet](https://openaccess.thecvf.com/content/ICCV2025/html/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.html) | ICCV 2025 | 0.278 | 68.63 | 43.58 | — | 76.49 |
+| [EC-MVSNet](https://ojs.aaai.org/index.php/AAAI/article/view/37972) | AAAI 2026 | 0.275 | 69.32 | 44.63 | 79.44 | 86.01 |
+| [SPE-MVS](https://openaccess.thecvf.com/content/CVPR2026/html/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.html) | CVPR 2026 | 0.272 | 69.13 | 44.72 | 78.79 | 86.29 |
+| [BridgeMVS](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.268 | 69.47 | 44.80 | 79.68 | 86.78 |
+| [BridgeMVS (HR)](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.262 | — | — | — | — |
+| **RelayMVS** | — | **[0.262](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.5** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
 
 HR denotes high-resolution DTU training. [Evaluation details and sources](docs/guide.md#evaluation).
 
