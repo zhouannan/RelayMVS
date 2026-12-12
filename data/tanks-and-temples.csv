@@ -1,0 +1,15 @@
+submission,split,scene,f_score_pct
+11026,Intermediate,Family,81.06
+11026,Intermediate,Francis,71.63
+11026,Intermediate,Horse,69.29
+11026,Intermediate,Lighthouse,72.57
+11026,Intermediate,M60,66.20
+11026,Intermediate,Panther,68.61
+11026,Intermediate,Playground,63.66
+11026,Intermediate,Train,61.49
+11026,Advanced,Auditorium,34.16
+11026,Advanced,Ballroom,48.93
+11026,Advanced,Courtroom,42.41
+11026,Advanced,Museum,59.90
+11026,Advanced,Palace,35.73
+11026,Advanced,Temple,51.23
