@@ -5,7 +5,7 @@ import numpy as np
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Compare two MR-MVS NPY depth maps."
+        description="Compare two RelayMVS NPY depth maps."
     )
     parser.add_argument("first")
     parser.add_argument("second")

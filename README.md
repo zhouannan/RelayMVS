@@ -1,16 +1,16 @@
-# MR-MVS
+# RelayMVS
 
-**Monocular Guidance with Multi-view Geometry Optimization for Multi-view Stereo**
+**Relaying Calibrated Multi-View Evidence along Monocular Surfaces**
 
 Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
-[Project page](https://zhouannan.github.io/MR-MVS/) · [Method](#method) · [Results](#results) · [Training and inference](docs/guide.md)
+[Project page](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Training and inference](docs/guide.md)
 
 ## Method
 
-[![MR-MVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png)](https://zhouannan.github.io/MR-MVS/#method)
+[![RelayMVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png)](https://zhouannan.github.io/RelayMVS/#method)
 
-MR-MVS combines multi-view matching with the relative shape of a monocular depth map. A four-scale feature pyramid narrows the search from 32 inverse-depth hypotheses to 16, 8 and finally 4.
+RelayMVS combines multi-view matching with the relative shape of a monocular depth map. A four-scale feature pyramid narrows the search from 32 inverse-depth hypotheses to 16, 8 and finally 4.
 
 - **[Triangulation-Calibrated Evidence](docs/figures/02_View_Evidence.png)** weighs source views by how well they distinguish nearby depths and estimates the reliability of each pixel.
 - **[Structure-Consensus Prior](docs/figures/03_Probability_Consensus.png)** uses monocular depth ratios to transport neighboring distributions onto the reference ray. This lets pixels on a slope support one another at different depths.
@@ -35,23 +35,23 @@ DTU reports overall distance in mm. Tanks and Temples and ETH3D report F-scores 
 | [SPE-MVS](https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.pdf#page=7) | 0.272 | 69.13 | 44.72 | 78.79 | 86.29 |
 | [BridgeMVS](https://arxiv.org/html/2611.30787v1) | 0.268 | 69.47 | 44.80 | 79.68 | 86.78 |
 | [BridgeMVS (HR)](https://arxiv.org/html/2611.30787v1) | 0.262 | — | — | — | — |
-| **MR-MVS** | **[0.262](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.5** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
+| **RelayMVS** | **[0.262](docs/dtu.csv)** | **[69.31](https://www.tanksandtemples.org/details/11026/)** | **[45.39](https://www.tanksandtemples.org/details/11026/)** | **83.5** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
 
 HR denotes high-resolution DTU training. [Evaluation details and sources](docs/guide.md#evaluation).
 
 ## Getting started
 
 ```bash
-conda create -n mr-mvs python=3.10 -y
-conda activate mr-mvs
+conda create -n relaymvs python=3.10 -y
+conda activate relaymvs
 python -m pip install -r requirements.txt
 python tools/smoke_r3e.py
 ```
 
-The smoke test runs the E architecture on a small synthetic scene. For reconstruction, use a fine-tuned MR-MVS checkpoint and calibrated images with monocular depth maps. The [guide](docs/guide.md) covers data preparation, fine-tuning, inference and point-cloud export.
+The smoke test runs the E architecture on a small synthetic scene. For reconstruction, use a fine-tuned RelayMVS checkpoint and calibrated images with monocular depth maps. The [guide](docs/guide.md) covers data preparation, fine-tuning, inference and point-cloud export.
 
 ## Acknowledgements
 
-MR-MVS builds on [MVSFormer++](https://github.com/maybeLx/MVSFormerPlusPlus) and [DINOv2](https://github.com/facebookresearch/dinov2). We use [MoGe-2](https://github.com/microsoft/MoGe) for monocular depth.
+RelayMVS builds on [MVSFormer++](https://github.com/maybeLx/MVSFormerPlusPlus) and [DINOv2](https://github.com/facebookresearch/dinov2). We use [MoGe-2](https://github.com/microsoft/MoGe) for monocular depth.
 
 [Apache License 2.0](LICENSE)

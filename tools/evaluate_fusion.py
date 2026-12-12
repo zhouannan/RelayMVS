@@ -94,7 +94,7 @@ def run_dtu(args):
     if len(set(scans)) != len(scans):
         raise ValueError("Duplicate scan identifiers")
     if args.points and not args.pattern:
-        raise ValueError("Provide --pattern, for example 'mrmvs_{scan:03d}.ply' or 'scan{scan}.ply'")
+        raise ValueError("Provide --pattern, for example 'relaymvs_{scan:03d}.ply' or 'scan{scan}.ply'")
     if args.mat_dir and not args.method:
         raise ValueError("Provide the MATLAB --method prefix")
     rows = {}

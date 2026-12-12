@@ -22,7 +22,7 @@ def read_camera(path):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Validate an MR-MVS scene output before fusion"
+        description="Validate a RelayMVS scene output before fusion"
     )
     parser.add_argument("--scene_dir", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=0)

@@ -136,7 +136,7 @@ def convert_directory(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Back-project MR-MVS NPY depth maps into per-view PLY files"
+        description="Back-project RelayMVS NPY depth maps into per-view PLY files"
     )
     parser.add_argument("--cams_path", required=True)
     parser.add_argument("--image_path", required=True)

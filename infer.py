@@ -1,4 +1,4 @@
-"""MR-MVS depth estimation with the E inference path enabled by default."""
+"""RelayMVS depth estimation with the E inference path enabled by default."""
 
 import os
 from pathlib import Path

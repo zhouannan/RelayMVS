@@ -1,4 +1,4 @@
-"""Reliability-adaptive cascade range (MR-MVS v2, module 2 put to work).
+"""Optional reliability-adaptive cascade range for RelayMVS.
 
 A cascade stage hands the next stage a fixed window around its depth estimate.
 A pixel whose estimate misses the truth by more than that window is lost for

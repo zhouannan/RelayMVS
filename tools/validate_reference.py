@@ -1,4 +1,4 @@
-"""Synthetic checks of the NumPy reference of the MR-MVS v2 modules.
+"""Synthetic checks of the NumPy reference of the RelayMVS v2 modules.
 
 Needs only NumPy:  python tools/validate_reference.py
 

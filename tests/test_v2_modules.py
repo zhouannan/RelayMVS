@@ -1,4 +1,4 @@
-"""Tests of the MR-MVS v2 modules.
+"""Tests of the RelayMVS v2 modules.
 
 Two kinds of test:
 

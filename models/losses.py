@@ -117,7 +117,7 @@ def _masked_bce(logit, target, select):
 
 
 def evidence_losses(stage_key, stage_inputs, depth_gt, mask, inverse_depth, cfg):
-    """Direct supervision for the MR-MVS v2 modules (v1 had none).
+    """Direct supervision for the RelayMVS v2 modules (v1 had none).
 
     reliability : BCE of the reliability head against "the multi-view argmax
                   is within one bin of the truth" (a truth outside the range

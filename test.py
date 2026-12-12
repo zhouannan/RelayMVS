@@ -243,7 +243,7 @@ def run(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Run MVSFormer++ or AlphaNet-guided MR-MVS inference"
+        description="Run MVSFormer++ or AlphaNet-guided RelayMVS inference"
     )
     parser.add_argument("--config", default="config/mr_mvs_tnt.json")
     parser.add_argument("--model", required=True)

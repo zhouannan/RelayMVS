@@ -1,5 +1,5 @@
 {
-    "name": "MR-MVS",
+    "name": "RelayMVS",
     "n_gpu": 1,
     "fp16": true,
     "arch": {

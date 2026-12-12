@@ -1,4 +1,4 @@
-"""Structure-consensus prior (MR-MVS v2, module 1).
+"""Structure-Consensus Prior (SCP) for RelayMVS.
 
 v1 aligned the monocular depth to the MVS depth with one global transform and
 added a Gaussian bump at the aligned depth.  That uses the part of a monocular

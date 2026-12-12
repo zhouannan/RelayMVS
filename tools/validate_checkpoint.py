@@ -14,7 +14,7 @@ from utils import init_model
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Construct MR-MVS and validate checkpoint coverage"
+        description="Construct RelayMVS and validate checkpoint coverage"
     )
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)

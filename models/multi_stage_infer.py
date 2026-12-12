@@ -229,7 +229,7 @@ class MultiStageInferencer:
             result["depth_peak"] = peak_regression(
                 final_stage["prob_volume_pre"].detach(), final_stage["depth_values"].detach(), spacing
             ).float().cpu()
-        # MR-MVS v2: per-view uncertainty and reliability for the refinement.
+        # RelayMVS v2: per-view uncertainty and reliability for the refinement.
         if "sigma_rel" in final_stage:
             result["sigma_rel"] = final_stage["sigma_rel"].detach().float().cpu()
         if "reliability_cum" in outputs:
@@ -318,7 +318,7 @@ class MultiStageInferencer:
         visibility = self._to_device_dict(
             {"vis_list": selected_visibility}
         )
-        # MR-MVS v2 extras; each one is optional for the consensus refinement.
+        # RelayMVS v2 extras; each one is optional for the consensus refinement.
         refine_views = [ref_view] + valid_sources
         # Ablation "refine_evidence": module 3 without module 2's uncertainty and reliability
         # (it falls back to its floor uncertainty and full reliability).
@@ -387,7 +387,7 @@ class MultiStageInferencer:
                 or pair_index == len(pairs)
             ):
                 print(
-                    f"[MR-MVS] forward pair {pair_index}/{len(pairs)}",
+                    f"[RelayMVS] forward pair {pair_index}/{len(pairs)}",
                     flush=True,
                 )
             result = self._infer_pair(
@@ -442,7 +442,7 @@ class MultiStageInferencer:
             depth_map[ref] = refined
             refined_count += 1
         print(
-            f"[MR-MVS] final-stage refine: "
+            f"[RelayMVS] final-stage refine: "
             f"{refined_count}/{len(main_pairs)} references",
             flush=True,
         )

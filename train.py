@@ -77,7 +77,7 @@ def _load_model_state(model, path, *, strict):
 def _build_loaders(config, rank, world_size):
     if len(config["data_loader"]) != 1:
         raise ValueError(
-            "MR-MVS uses one training dataset per run; "
+            "RelayMVS uses one training dataset per run; "
             "put additional datasets in separate configs."
         )
     loader_config = config["data_loader"][0]
@@ -242,7 +242,7 @@ def main_worker(local_rank, args, config):
     )
     trainer.start_epoch = start_epoch
     if args.eval_only:
-        # Validation only, e.g. the MR-MVS v2 evidence diagnostic on a
+        # Validation only, e.g. the RelayMVS v2 evidence diagnostic on a
         # pretrained checkpoint (prints the auroc_* entries).
         metrics = trainer._valid_epoch(start_epoch - 1)
         if rank == 0:
@@ -259,7 +259,7 @@ def main_worker(local_rank, args, config):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Train MR-MVS on a pretrained MVSFormer++ backbone"
+        description="Train RelayMVS on a pretrained MVSFormer++ backbone"
     )
     parser.add_argument("-c", "--config", required=True)
     parser.add_argument("-e", "--exp_name", default=None)
@@ -315,7 +315,7 @@ if __name__ == "__main__":
         apply_overrides(config, args)
     else:
         if args.blended_train_views is not None or args.blended_samples_per_epoch is not None:
-            parser.error("BlendedMVS sampling options require the supervised MR-MVS trainer")
+            parser.error("BlendedMVS sampling options require the supervised RelayMVS trainer")
         if args.smoke_test:
             parser.error("--smoke_test requires config/mr_mvs_v2_mixed.json")
         config = ConfigParser.from_args(args, options=[])
@@ -332,7 +332,7 @@ if __name__ == "__main__":
 
     args.gpus_per_node = torch.cuda.device_count()
     if args.gpus_per_node < 1:
-        raise RuntimeError("MR-MVS training requires at least one CUDA GPU")
+        raise RuntimeError("RelayMVS training requires at least one CUDA GPU")
     args.world_size = (
         args.nodes * args.gpus_per_node if args.ddp else 1
     )

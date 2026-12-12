@@ -233,7 +233,7 @@ class TTDataset(Dataset):
                 raise ValueError(
                     f"Reference image/depth mismatch for {id_ref}: "
                     f"{(H_old, W_old)} versus {ref_depth_est.shape}. "
-                    "New MR-MVS outputs must share one pixel grid."
+                    "New RelayMVS outputs must share one pixel grid."
                 )
             ref_intrinsics = resize_depth_map(
                 ref_depth_est,
@@ -276,7 +276,7 @@ class TTDataset(Dataset):
                         raise ValueError(
                             f"Source image/depth mismatch for {ids}: "
                             f"{(H_old, W_old)} versus "
-                            f"{src_depth_est.shape}. New MR-MVS outputs "
+                            f"{src_depth_est.shape}. New RelayMVS outputs "
                             "must share one pixel grid."
                         )
                     src_intrinsics = resize_depth_map(
@@ -549,7 +549,7 @@ def mvs_depth_to_gipuma(
             raise ValueError(
                 "Image/depth pixel-grid mismatch for "
                 f"{name}: image={(H_old, W_old)}, "
-                f"depth={(H_new, W_new)}. MR-MVS does not refusion-rescale "
+                f"depth={(H_new, W_new)}. RelayMVS does not refusion-rescale "
                 "cameras by default."
             )
         if (H_old, W_old) != (H_new, W_new):
@@ -998,7 +998,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Fuse MR-MVS NPY depth maps with Gipuma/Fusibile"
+        description="Fuse RelayMVS NPY depth maps with Gipuma/Fusibile"
     )
 
     parser.add_argument(
@@ -1135,7 +1135,7 @@ if __name__ == "__main__":
         action="store_true",
         help=(
             "Compatibility mode for old outputs whose image and depth sizes "
-            "differ. New MR-MVS outputs should never need this."
+            "differ. New RelayMVS outputs should never need this."
         ),
     )
 

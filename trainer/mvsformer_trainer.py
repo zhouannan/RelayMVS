@@ -342,7 +342,7 @@ class Trainer(BaseTrainer):
 
                     scalar_outputs = tensor2float(scalar_outputs)
                     if "evidence" in outputs.get("stage1", {}):
-                        # MR-MVS v2: can the evidence tell right from wrong
+                        # RelayMVS v2: can the evidence tell right from wrong
                         # among the pixels max-probability calls confident?
                         from models.evidence import evidence_diagnostic
                         scalar_outputs.update(

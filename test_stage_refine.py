@@ -218,7 +218,7 @@ def run(args):
 def build_parser():
     parser = argparse.ArgumentParser(
         description=(
-            "Run multi-stage MR-MVS depth inference with optional geometric refinement"
+            "Run multi-stage RelayMVS depth inference with optional geometric refinement"
         )
     )
     parser.add_argument("--config", default="config/mr_mvs_tnt.json")

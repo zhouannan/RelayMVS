@@ -1,4 +1,4 @@
-"""Surface-consistent precision fusion (MR-MVS v2): the continuous form of structure transport.
+"""Surface-consistent precision fusion (RelayMVS v2): the continuous form of structure transport.
 
 Modules 1 and 2 decide *which* depth mode is right.  This step decides *where exactly* the depth
 sits inside that mode, which is what accuracy and completeness of the fused cloud are made of.

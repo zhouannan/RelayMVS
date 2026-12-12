@@ -27,7 +27,7 @@ ALIGN_CORNERS = False
 
 
 class DINOv2MVSNet(nn.Module):
-    """Four-stage MVSFormer++ with configurable MR-MVS fusion and refinement."""
+    """Four-stage MVSFormer++ with configurable RelayMVS fusion and refinement."""
 
     def __init__(self, args):
         super().__init__()

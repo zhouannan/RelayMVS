@@ -1,4 +1,4 @@
-"""Evidence-anchored consensus refinement (MR-MVS v2, module 3).
+"""Optional evidence-anchored consensus refinement for RelayMVS.
 
 What changed with respect to models/stage_refine.py, and why:
 

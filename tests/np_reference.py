@@ -1,4 +1,4 @@
-"""NumPy reference ("executable spec") for the three MR-MVS v2 modules.
+"""NumPy reference ("executable spec") for the three RelayMVS v2 modules.
 
 Every function here mirrors one function in models/evidence.py,
 models/consensus_fusion.py or models/consensus_refine.py, with the same name,

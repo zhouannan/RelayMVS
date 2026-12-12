@@ -1,4 +1,4 @@
-"""Check an MR-MVS checkpoint and both E inference steps on a small synthetic scene."""
+"""Check a RelayMVS checkpoint and both E inference steps on a small synthetic scene."""
 
 import argparse
 import json

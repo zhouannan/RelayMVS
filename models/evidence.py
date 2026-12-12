@@ -1,4 +1,4 @@
-"""Triangulation-calibrated evidence (MR-MVS v2, module 2).
+"""Triangulation-Calibrated Evidence (TCE) for RelayMVS.
 
 The plane-sweep loop already knows two things that the usual max-probability
 confidence throws away:

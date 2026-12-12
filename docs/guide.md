@@ -1,6 +1,6 @@
 # Training and inference
 
-[Overview](../README.md) · [Method figures](https://zhouannan.github.io/MR-MVS/#method) · [Evaluation](#evaluation)
+[Overview](../README.md) · [Method figures](https://zhouannan.github.io/RelayMVS/#method) · [Evaluation](#evaluation)
 
 Run commands from the repository root. Use Python 3.10 and a CUDA build of PyTorch 2.1 or later for training and dataset inference. The optional attention kernels have PyTorch fallbacks.
 
@@ -14,7 +14,7 @@ The last command checks three layer selections and two calls to the shared full-
 
 ## Checkpoints and data
 
-Weights are separate from the source tree. Fine-tuning starts from the [MVSFormer++](https://github.com/maybeLx/MVSFormerPlusPlus) BlendedMVS checkpoint, including its DINOv2 ViT-B/14 encoder. The [training config](../config/mr_mvs_v2_multiscale.json) pins the initialization file by SHA-256 and gives the default locations. Use a trained MR-MVS checkpoint for inference.
+Weights are separate from the source tree. Fine-tuning starts from the [MVSFormer++](https://github.com/maybeLx/MVSFormerPlusPlus) BlendedMVS checkpoint, including its DINOv2 ViT-B/14 encoder. The [training config](../config/mr_mvs_v2_multiscale.json) pins the initialization file by SHA-256 and gives the default locations. Use a trained RelayMVS checkpoint for inference.
 
 The training loader expects these paths relative to the corresponding dataset root. Use the scene IDs in [lists](../lists).
 
@@ -58,7 +58,7 @@ The multi-scale recipe uses five views for DTU and nine for high-resolution Blen
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0
-python train.py -c config/mr_mvs_v2_multiscale.json -e mr_mvs \
+python train.py -c config/mr_mvs_v2_multiscale.json -e relaymvs \
   --pretrained ../weights/mvsformerpp/blended_best.pth \
   --dtu_root ../data/dtu/train --blended_root ../data/blended/highres
 ```
@@ -69,7 +69,7 @@ To resume, replace `--pretrained` and its path with `--resume` and a training ch
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0
-MODEL=../results/training/mr_mvs/checkpoints/model_best.pth
+MODEL=../results/training/relaymvs/checkpoints/model_best.pth
 python infer.py --model "$MODEL" --dataset eth3d --testpath inputs/eth3d \
   --testlist lists/eth3d/test.txt --outdir outputs/eth3d
 ```
@@ -103,7 +103,7 @@ python fusion.py --dense_folder outputs/eth3d/bridge --filter_method dpcd --dept
 
 - **DTU.** The [22-scan results](dtu.csv) use the [Python implementation of the DTU Points protocol](../evaluation/dtu.py). Accuracy is 0.27147 mm and completeness is 0.25194 mm. Their average is 0.26170 mm. The same fusion setting was used across all scans.
 - **Tanks and Temples.** [Submission 11026](https://www.tanksandtemples.org/details/11026/) scores 69.31 on Intermediate and 45.39 on Advanced. Each split averages the per-scene F-scores.
-- **ETH3D.** The high-resolution multi-view score uses a 2 cm tolerance. [MR-MVSNet](https://www.eth3d.net/result_details?id=2836) scores 88.12 on the test split. The training result of 83.5 averages the best ground-truth-scored candidate for each of 13 training scenes.
+- **ETH3D.** The high-resolution multi-view score uses a 2 cm tolerance. RelayMVS scores [88.12 on the test split](https://www.eth3d.net/result_details?id=2836). The training result of 83.5 averages the best ground-truth-scored candidate for each of 13 training scenes.
 
 The reference checkpoint has SHA-256 `620dd0f867c2e941d475c98512ea0bbb3c2302523c4487d558cf56023039dbf3`.
 

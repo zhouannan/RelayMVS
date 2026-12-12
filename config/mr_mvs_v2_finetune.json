@@ -1,5 +1,5 @@
 {
-  "name": "MR-MVS-v2",
+  "name": "RelayMVS-v2",
   "initialization": {
     "checkpoint": "../weights/mvsformerpp/blended_best.pth",
     "sha256": "666404611dbffb6d02adc2380a9d6e6cb56e14cef1ae5a5160eda723a922a0d6"

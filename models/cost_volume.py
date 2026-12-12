@@ -127,7 +127,7 @@ class StageNet(nn.Module):
             ),
         )
 
-        # --- MR-MVS v2 -------------------------------------------------
+        # --- RelayMVS v2 -------------------------------------------------
         # Module 2: triangulation-calibrated evidence (all stages).
         evidence_args = dict(args.get("evidence", {}))
         self.evidence_enabled = bool(evidence_args.get("enabled", False))
