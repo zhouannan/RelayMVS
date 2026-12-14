@@ -6,7 +6,9 @@ Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
 [**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Training and inference](docs/guide.md)
 
-[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png)](https://zhouannan.github.io/RelayMVS/)
+[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=ref-a5ac9814)](https://zhouannan.github.io/RelayMVS/)
+
+*The outer ring marks the RelayMVS score on each axis. Labels show the original scores.*
 
 ## Method
 
