@@ -133,35 +133,35 @@
           <div class="fig-title"><h3>Coarse-to-fine reconstruction</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Coarse-to-fine reconstruction"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>RelayMVS combines multi-view matches with the relative shape of a monocular depth map. At each of four scales, the network refines the depth distribution and passes a narrower search interval to the next scale.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine reconstruction"><img loading="lazy" decoding="async" src="figures/research/overview.webp" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine reconstruction"><img loading="lazy" decoding="async" src="figures/research/overview.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></button>
       </figure>
       <figure id="method-tce" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Triangulation-Calibrated Evidence</h3><div class="tools"><a class="tool" href="#studies-evidence">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Triangulation-Calibrated Evidence"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Source views can agree on appearance yet disagree on depth. TCE uses parallax to weight views by how well they separate nearby depth hypotheses. It then estimates pixel reliability from the weighted evidence and matching scores.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></button>
       </figure>
       <figure id="method-scp" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Structure-Consensus Prior</h3><div class="tools"><a class="tool" href="#studies-horse">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Structure-Consensus Prior"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Depth changes across a slanted surface. SCP uses monocular depth ratios to align neighboring depth distributions on the target ray. Reliable neighbors can then support the same surface while preserving its slope.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></button>
       </figure>
       <figure id="method-lsh" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Layered Surface Hand-off</h3><div class="tools"><a class="tool" href="#studies-railings">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Layered Surface Hand-off"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>At an occlusion boundary, interpolation can place the next search interval in empty space. LSH compares near and far surface proposals with the interpolated depth using finer-scale features. The selected depth centers the next search.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></button>
       </figure>
       <figure id="method-remeasurement" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Peak remeasurement</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Peak remeasurement"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>At full resolution, RelayMVS fits a peak to the depth distribution. The same matching head evaluates four new hypotheses around that peak at half the inverse-depth spacing.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Peak remeasurement"><img loading="lazy" decoding="async" src="figures/research/remeasurement.webp" width="4800" height="2400" alt="Shared full-resolution matching head and half-step depth hypotheses"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Peak remeasurement"><img loading="lazy" decoding="async" src="figures/research/remeasurement.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Shared full-resolution matching head and half-step depth hypotheses"></button>
       </figure>
     </div>
   </section>
