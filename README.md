@@ -6,21 +6,21 @@ Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
 [**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Training and inference](docs/guide.md)
 
-[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=ref-a5ac9814)](https://zhouannan.github.io/RelayMVS/)
+[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=23fcea39)](https://zhouannan.github.io/RelayMVS/)
 
 *The outer ring marks the RelayMVS score on each axis. Labels show the original scores.*
 
 ## Method
 
-[![RelayMVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png?v=v9-c7f47b85)](https://zhouannan.github.io/RelayMVS/#method)
+[![RelayMVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png?v=v12-a24ce2e2)](https://zhouannan.github.io/RelayMVS/#method)
 
 RelayMVS combines multi-view matching with the relative shape of a monocular depth map. A four-scale feature pyramid narrows the search from 32 inverse-depth hypotheses to 16, 8 and finally 4.
 
-- **[Triangulation-Calibrated Evidence](docs/figures/02_View_Evidence.png?v=v9-c7f47b85)** weighs source views by how well they distinguish nearby depths and estimates the reliability of each pixel.
-- **[Structure-Consensus Prior](docs/figures/03_Probability_Consensus.png?v=v9-c7f47b85)** uses monocular depth ratios to transport neighboring distributions onto the reference ray. This lets pixels on a slope support one another at different depths.
-- **[Layered Surface Hand-off](docs/figures/04_Layered_Hand_Off.png?v=v9-c7f47b85)** compares near and far layers with the interpolated depth at an occlusion boundary. The selected layer centers the next search window.
+- **[Triangulation-Calibrated Evidence](docs/figures/02_View_Evidence.png?v=v12-a24ce2e2)** weighs source views by how well they distinguish nearby depths and estimates the reliability of each pixel.
+- **[Structure-Consensus Prior](docs/figures/03_Probability_Consensus.png?v=v12-a24ce2e2)** uses monocular depth ratios to transport neighboring distributions onto the reference ray. This lets pixels on a slope support one another at different depths.
+- **[Layered Surface Hand-off](docs/figures/04_Layered_Hand_Off.png?v=v12-a24ce2e2)** compares near and far layers with the interpolated depth at an occlusion boundary. The selected layer centers the next search window.
 
-At full resolution, [peak remeasurement](docs/figures/05_Remeasurement.png?v=v9-c7f47b85) reuses the matching head at half the inverse-depth spacing. The E inference path enables all three modules and remeasurement.
+At full resolution, peak remeasurement reuses the matching head at half the inverse-depth spacing. The E inference path enables all three modules and remeasurement.
 
 ## Results
 
