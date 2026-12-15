@@ -10,11 +10,11 @@
   <meta property="og:description" content="Explore depth comparisons and reconstructed point clouds on DTU, Tanks and Temples, and ETH3D.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zhouannan.github.io/RelayMVS/">
-  <meta property="og:image" content="https://zhouannan.github.io/RelayMVS/figures/teaser.png?v=ref-a5ac9814">
+  <meta property="og:image" content="https://zhouannan.github.io/RelayMVS/figures/teaser.png?v=23fcea39">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="figures/relay.svg">
   <link rel="stylesheet" href="site.css?v=e07view2">
-  <script src="figures.js?v=e07view2" defer></script>
+  <script src="figures.js?v=v12-a24ce2e2" defer></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -100,14 +100,14 @@
     <div class="pairs">
       <div class="column-names"><span>Reference image</span><span>MVSFormer++</span><span>RelayMVS</span></div>
       <button class="sample" data-scene="playground" aria-label="Compare the two depth maps for Playground" aria-haspopup="dialog">
-            <img alt="Thin swing supports in Playground" src="figures/teaser/playground-image.png" width="600" height="480">
-            <img alt="MVSFormer++ depth" src="figures/teaser/playground-base.png" width="600" height="480">
-            <img alt="RelayMVS depth" src="figures/teaser/playground-relay.png" width="600" height="480">
+            <img alt="Swing frame and slide in Playground" src="figures/teaser/playground-image.png?v=23fcea39" width="600" height="480">
+            <img alt="MVSFormer++ depth" src="figures/teaser/playground-base.png?v=23fcea39" width="600" height="480">
+            <img alt="RelayMVS depth" src="figures/teaser/playground-relay.png?v=23fcea39" width="600" height="480">
             <span class="wipe-icon" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 1v16M6 6 3 9l3 3m8-6 3 3-3 3"/></svg></span>
           </button><button class="sample" data-scene="horse" aria-label="Compare the two depth maps for Horse" aria-haspopup="dialog">
-            <img alt="A weakly textured pedestal in Horse" src="figures/teaser/horse-image.png" width="600" height="480">
-            <img alt="MVSFormer++ depth" src="figures/teaser/horse-base.png" width="600" height="480">
-            <img alt="RelayMVS depth" src="figures/teaser/horse-relay.png" width="600" height="480">
+            <img alt="A weakly textured pedestal in Horse" src="figures/teaser/horse-image.png?v=23fcea39" width="640" height="512">
+            <img alt="MVSFormer++ depth" src="figures/teaser/horse-base.png?v=23fcea39" width="640" height="512">
+            <img alt="RelayMVS depth" src="figures/teaser/horse-relay.png?v=23fcea39" width="640" height="512">
             <span class="wipe-icon" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 1v16M6 6 3 9l3 3m8-6 3 3-3 3"/></svg></span>
           </button>
       <div class="scale">
@@ -117,7 +117,7 @@
     </div>
     <figcaption>
       <span class="interactive">The outer ring marks RelayMVS. Select a method to see its scores or open a row to compare depths.</span>
-      <button type="button" aria-haspopup="dialog" class="tool" data-expand data-preview="figures/research/teaser.webp?v=ref-a5ac9814" data-name="Benchmark and depth comparison"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button>
+      <button type="button" aria-haspopup="dialog" class="tool" data-expand data-preview="figures/research/teaser.webp?v=23fcea39" data-name="Benchmark and depth comparison"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button>
     </figcaption>
   </figure>
   <section id="method">
@@ -126,42 +126,34 @@
       <nav class="tabs" aria-label="Method figures"><a href="#method-overview" id="open-method-overview">Overview</a>
         <a href="#method-tce" id="open-method-tce">TCE</a>
         <a href="#method-scp" id="open-method-scp">SCP</a>
-        <a href="#method-lsh" id="open-method-lsh">LSH</a>
-        <a href="#method-remeasurement" id="open-method-remeasurement">Remeasurement</a></nav>
+        <a href="#method-lsh" id="open-method-lsh">LSH</a></nav>
       <figure id="method-overview" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Coarse-to-fine reconstruction</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Coarse-to-fine reconstruction"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
-          <p>RelayMVS combines multi-view matches with the relative shape of a monocular depth map. At each of four scales, the network refines the depth distribution and passes a narrower search interval to the next scale.</p>
+          <p>RelayMVS combines multi-view matches with the relative shape of a monocular depth map. The search narrows over four scales. At full resolution, the same matching head refines the peak at half the original inverse-depth spacing.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine reconstruction"><img loading="lazy" decoding="async" src="figures/research/overview.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine reconstruction"><img loading="lazy" decoding="async" src="figures/research/overview.webp?v=v12-a24ce2e2" width="4800" height="2400" alt="Diagram of four inference scales, the feature pyramid, TCE, SCP, LSH, and peak remeasurement"></button>
       </figure>
       <figure id="method-tce" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Triangulation-Calibrated Evidence</h3><div class="tools"><a class="tool" href="#studies-evidence">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Triangulation-Calibrated Evidence"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Source views can agree on appearance yet disagree on depth. TCE uses parallax to weight views by how well they separate nearby depth hypotheses. It then estimates pixel reliability from the weighted evidence and matching scores.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp?v=v12-a24ce2e2" width="4800" height="2400" alt="Parallax-aware view weighting and pixelwise reliability estimation"></button>
       </figure>
       <figure id="method-scp" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Structure-Consensus Prior</h3><div class="tools"><a class="tool" href="#studies-horse">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Structure-Consensus Prior"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>Depth changes across a slanted surface. SCP uses monocular depth ratios to align neighboring depth distributions on the target ray. Reliable neighbors can then support the same surface while preserving its slope.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp?v=v12-a24ce2e2" width="4800" height="2400" alt="Monocular depth ratios transfer local evidence to the target ray"></button>
       </figure>
       <figure id="method-lsh" class="plate">
         <figcaption>
           <div class="fig-title"><h3>Layered Surface Hand-off</h3><div class="tools"><a class="tool" href="#studies-railings">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Layered Surface Hand-off"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
           <p>At an occlusion boundary, interpolation can place the next search interval in empty space. LSH compares near and far surface proposals with the interpolated depth using finer-scale features. The selected depth centers the next search.</p>
         </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></button>
-      </figure>
-      <figure id="method-remeasurement" class="plate">
-        <figcaption>
-          <div class="fig-title"><h3>Peak remeasurement</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Peak remeasurement"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
-          <p>At full resolution, RelayMVS fits a peak to the depth distribution. The same matching head evaluates four new hypotheses around that peak at half the inverse-depth spacing.</p>
-        </figcaption>
-        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Peak remeasurement"><img loading="lazy" decoding="async" src="figures/research/remeasurement.webp?v=v9-c7f47b85" width="4800" height="2400" alt="Shared full-resolution matching head and half-step depth hypotheses"></button>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp?v=v12-a24ce2e2" width="4800" height="2400" alt="Near and far surface proposals guide depth sampling at the next scale"></button>
       </figure>
     </div>
   </section>

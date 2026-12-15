@@ -58,8 +58,9 @@ const groups = $$(".collection").map(root => {
   return {tabs, panels, choose};
 });
 function openFragment() {
+  const target = location.hash === "#method-remeasurement" ? "#method-overview" : location.hash;
   for (const {tabs, panels, choose} of groups) {
-    const idx = tabs.findIndex(t => t.hash === location.hash);
+    const idx = tabs.findIndex(t => t.hash === target);
     if (idx < 0) continue;
     choose(idx);
     panels[idx].scrollIntoView({block:"start"});
@@ -149,7 +150,7 @@ $$("[data-expand]").forEach(button => button.addEventListener("click", () => {
   const plate = button.closest(".plate");
   const photo = plate && $("img", plate);
   const title = button.dataset.name || $("h3", plate).textContent;
-  ratio = photo ? photo.getAttribute("width") / photo.getAttribute("height") : 1720/649;
+  ratio = photo ? photo.getAttribute("width") / photo.getAttribute("height") : 3600/1358;
   $("#view-title").textContent = title;
   detail.alt = photo ? photo.alt : title;
   detail.src = button.dataset.preview || photo.src;
