@@ -4,7 +4,7 @@
 
 Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
-[**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Training and inference](docs/guide.md)
+[**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Inference guide](docs/guide.md)
 
 [![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=23fcea39)](https://zhouannan.github.io/RelayMVS/)
 
@@ -52,7 +52,7 @@ python -m pip install -r requirements.txt
 python tools/smoke_r3e.py
 ```
 
-The smoke test runs the E architecture on a small synthetic scene. For reconstruction, use a fine-tuned RelayMVS checkpoint and calibrated images with monocular depth maps. The [guide](docs/guide.md) covers data preparation, fine-tuning, inference and point-cloud export.
+The smoke test runs the E architecture on a small synthetic scene. For reconstruction, use a fine-tuned RelayMVS checkpoint and calibrated images with monocular depth maps. The [guide](docs/guide.md) covers data preparation, depth estimation and point-cloud export.
 
 ## Acknowledgements
 

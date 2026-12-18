@@ -23,7 +23,7 @@ def main():
     args = parser.parse_args()
     torch.manual_seed(17)
     os.environ.update(MRMVS_HANDOFF="234", MRMVS_HO_DEBUG="1", MRMVS_REMEASURE="0.5")
-    config = json.loads((ROOT / "config/mr_mvs_v2_multiscale.json").read_text())
+    config = json.loads((ROOT / "config/inference.json").read_text())
     config["arch"]["args"].update(stage_refine_iters=0, last_stage_readout="expectation")
     model = init_model(config)
     if args.model:

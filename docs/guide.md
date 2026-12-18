@@ -1,8 +1,8 @@
-# Training and inference
+# Inference and evaluation
 
 [Overview](../README.md) · [Method figures](https://zhouannan.github.io/RelayMVS/#method) · [Evaluation](#evaluation)
 
-Run commands from the repository root. Use Python 3.10 and a CUDA build of PyTorch 2.1 or later for training and dataset inference. The optional attention kernels have PyTorch fallbacks.
+Run commands from the repository root. Use Python 3.10 and a CUDA build of PyTorch 2.1 or later for dataset inference. The optional attention kernels have PyTorch fallbacks.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -14,23 +14,7 @@ The last command checks three layer selections and two calls to the shared full-
 
 ## Checkpoints and data
 
-Weights are separate from the source tree. Fine-tuning starts from the [MVSFormer++](https://github.com/maybeLx/MVSFormerPlusPlus) BlendedMVS checkpoint, including its DINOv2 ViT-B/14 encoder. The [training config](../config/mr_mvs_v2_multiscale.json) pins the initialization file by SHA-256 and gives the default locations. Use a trained RelayMVS checkpoint for inference.
-
-The training loader expects these paths relative to the corresponding dataset root. Use the scene IDs in [lists](../lists).
-
-```text
-DTU/
-  Cameras/{pair.txt,00000000_cam.txt,...}
-  Rectified_raw/<scan>/rect_001_0_r5000.png
-  Depths_raw/<scan>/{depth_map_0000.pfm,depth_visual_0000.png}
-  mono_depth/<scan>/rect_001_max.npy
-
-BlendedMVS/
-  <scene>/blended_images/00000000.jpg
-  <scene>/cams/{pair.txt,00000000_cam.txt,...}
-  <scene>/rendered_depth_maps/00000000.pfm
-  <scene>/mono_depth/00000000.npy
-```
+Use a trained RelayMVS checkpoint with the [inference configuration](../config/inference.json). The checkpoint is distributed separately.
 
 For inference, put one directory per scene under the input root. Store a float32 monocular depth map aligned to each RGB image. Camera files contain the world-to-camera transform, intrinsics and depth range.
 
@@ -52,31 +36,18 @@ python tools/eth3d2mvs.py --scene_dir raw/bridge --out inputs/eth3d --scale 0.5
 python tools/mono_moge.py --model weights/moge/model.pt --scenes inputs/eth3d/bridge
 ```
 
-## Fine-tuning
-
-The multi-scale recipe uses five views for DTU and nine for high-resolution BlendedMVS, including the reference image. The DINOv2 encoder is frozen. Train for ten epochs and select the checkpoint with the lowest mean validation Bad2 across the two datasets. Pass `--smoke_test` to check one training and validation batch per dataset before a full run.
-
-```bash
-export CUDA_VISIBLE_DEVICES=0
-python train.py -c config/mr_mvs_v2_multiscale.json -e relaymvs \
-  --pretrained ../weights/mvsformerpp/blended_best.pth \
-  --dtu_root ../data/dtu/train --blended_root ../data/blended/highres
-```
-
-To resume, replace `--pretrained` and its path with `--resume` and a training checkpoint. Use the same sampling configuration.
-
 ## Depth estimation
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0
-MODEL=../results/training/relaymvs/checkpoints/model_best.pth
+MODEL=weights/relaymvs/model_best.pth
 python infer.py --model "$MODEL" --dataset eth3d --testpath inputs/eth3d \
   --testlist lists/eth3d/test.txt --outdir outputs/eth3d
 ```
 
 The default E variant enables [TCE](../models/evidence.py), [SCP](../models/consensus_fusion.py), [LSH](../models/handoff.py) and [peak remeasurement](../models/networks/DINOv2_mvsformer_model.py). To process one scene, supply a text file containing just that scene name. Each scene folder contains `depth_est` (expectation by default), `depth_peak`, `confidence`, the images, cameras and view pairs.
 
-The benchmark runs share the epoch-7 weights. Their inference settings are listed below. [infer.py](../infer.py) selects view counts and image limits by dataset.
+The benchmark runs use the same checkpoint. [infer.py](../infer.py) selects view counts and image limits by dataset.
 
 | Dataset | Variant | Views | Max. height × width | Layered hand-off | Remeasurement |
 |:---|:---|---:|---:|:---:|:---:|

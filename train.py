@@ -317,7 +317,7 @@ if __name__ == "__main__":
         if args.blended_train_views is not None or args.blended_samples_per_epoch is not None:
             parser.error("BlendedMVS sampling options require the supervised RelayMVS trainer")
         if args.smoke_test:
-            parser.error("--smoke_test requires config/mr_mvs_v2_mixed.json")
+            parser.error("--smoke_test requires a supervised trainer configuration")
         config = ConfigParser.from_args(args, options=[])
         if args.lr is not None:
             config["optimizer"]["args"]["lr"] = args.lr

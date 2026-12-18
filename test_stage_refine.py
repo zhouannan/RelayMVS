@@ -221,7 +221,7 @@ def build_parser():
             "Run multi-stage RelayMVS depth inference with optional geometric refinement"
         )
     )
-    parser.add_argument("--config", default="config/mr_mvs_tnt.json")
+    parser.add_argument("--config", default="config/legacy_inference.json")
     parser.add_argument("--model", required=True)
     parser.add_argument("--base_init", action="store_true", help="Evaluate freshly initialized v2 heads on a plain MVSFormer++ base")
     parser.add_argument("--seed", type=int, default=123, help="Seed for freshly initialized v2 heads")

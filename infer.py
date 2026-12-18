@@ -17,7 +17,7 @@ INPUTS = {
 def parse_args(argv=None):
     parser = build_parser()
     parser.description = __doc__
-    parser.set_defaults(config=str(Path(__file__).resolve().parent / "config/mr_mvs_v2_multiscale.json"),
+    parser.set_defaults(config=str(Path(__file__).resolve().parent / "config/inference.json"),
                         refine_iters=0, readout="expectation", chunk_size=24,
                         view_cache_size=48, pair_cache_size=64,
                         num_view=None, max_h=None, max_w=None)

@@ -18,3 +18,8 @@ outputs/
 checkpoints/
 pretrained_models/
 MVS_data/
+
+# Local experiment settings
+/config/*.json
+!/config/inference.json
+!/config/legacy_inference.json
