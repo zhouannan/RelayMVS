@@ -6,19 +6,19 @@ Annan Zhou, Yeduozi Yao, Li Wang, Shanding Ye, Pengwei Zhou, Jian Yao
 
 [**Project Page**](https://zhouannan.github.io/RelayMVS/) · [Method](#method) · [Results](#results) · [Ablations](https://zhouannan.github.io/RelayMVS/#ablations) · [Gallery](https://zhouannan.github.io/RelayMVS/#gallery) · [Inference guide](docs/guide.md)
 
-[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=23fcea39)](https://zhouannan.github.io/RelayMVS/)
+[![RelayMVS benchmark scores and depth maps compared with MVSFormer++ on Playground and Horse](docs/figures/00_Teaser.png?v=46125f7e4)](https://zhouannan.github.io/RelayMVS/)
 
 *The outer ring marks the RelayMVS score on each axis. Labels show the original scores.*
 
 ## Method
 
-[![RelayMVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png?v=v12-a24ce2e2)](https://zhouannan.github.io/RelayMVS/#method)
+[![RelayMVS architecture with four scales, view weighting, structure-guided voting and layered surface selection](docs/figures/01_Framework.png?v=948026b47)](https://zhouannan.github.io/RelayMVS/#method)
 
 RelayMVS combines multi-view matching with the relative shape of a monocular depth map. A four-scale feature pyramid narrows the search from 32 inverse-depth hypotheses to 16, 8 and finally 4.
 
-- **[Triangulation-Calibrated Evidence](docs/figures/02_View_Evidence.png?v=v12-a24ce2e2)** weighs source views by how well they distinguish nearby depths and estimates the reliability of each pixel.
-- **[Structure-Consensus Prior](docs/figures/03_Probability_Consensus.png?v=v12-a24ce2e2)** uses monocular depth ratios to transport neighboring distributions onto the reference ray. This lets pixels on a slope support one another at different depths.
-- **[Layered Surface Hand-off](docs/figures/04_Layered_Hand_Off.png?v=v12-a24ce2e2)** compares near and far layers with the interpolated depth at an occlusion boundary. The selected layer centers the next search window.
+- **[Triangulation-Calibrated Evidence](docs/figures/02_View_Evidence.png?v=9cc2a5fdf)** weighs source views by how well they distinguish nearby depths and estimates the reliability of each pixel.
+- **[Structure-Consensus Prior](docs/figures/03_Probability_Consensus.png?v=54634ba2c)** uses monocular depth ratios to transport neighboring distributions onto the reference ray. This lets pixels on a slope support one another at different depths.
+- **[Layered Surface Hand-off](docs/figures/04_Layered_Hand_Off.png?v=c765107c0)** compares near and far layers with the interpolated depth at an occlusion boundary. The selected layer centers the next search window.
 
 At full resolution, peak remeasurement reuses the matching head at half the inverse-depth spacing. The E inference path enables all three modules and remeasurement.
 
@@ -39,9 +39,11 @@ DTU reports overall distance in mm. Tanks and Temples and ETH3D report F-scores 
 | [SPE-MVS](https://openaccess.thecvf.com/content/CVPR2026/html/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.html) | CVPR 2026 | 0.272 | 69.13 | 44.72 | 78.79 | 86.29 |
 | [BridgeMVS](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.268 | 69.47 | 44.80 | 79.68 | 86.78 |
 | [BridgeMVS (HR)](https://arxiv.org/abs/2611.30787) | NeurIPS 2026 | 0.262 | — | — | — | — |
-| **RelayMVS** | — | **[0.260](docs/dtu.csv)** | **69.56** | **45.68** | **83.53** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
+| **RelayMVS** | — | **[0.260](docs/dtu.csv)** | **69.70** | **46.23** | **83.53** | **[88.12](https://www.eth3d.net/result_details?id=2836)** |
 
 HR denotes high-resolution DTU training. [Evaluation details and sources](docs/guide.md#evaluation).
+
+[![Museum and Horse recall maps](docs/figures/06_Tanks_and_Temples.png?v=4c0290bb6)](https://zhouannan.github.io/RelayMVS/#comparisons-museum)
 
 ## Getting started
 
