@@ -1,0 +1,5 @@
+# Optional CUDA attention kernels. RelayMVS falls back to PyTorch operators.
+xformers>=0.0.23
+flash-attn>=2.5
+# Tanks and Temples training scans with laser ground truth.
+open3d>=0.16

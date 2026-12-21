@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.DS_Store
+.idea/
+.vscode/
+.env
+*.log
+*.pth
+*.pt
+*.ckpt
+build/
+dist/
+saved/
+outputs/
+checkpoints/
+pretrained_models/
+MVS_data/
+
+# Local experiment settings
+/config/*.json
+!/config/inference.json
+!/config/legacy_inference.json

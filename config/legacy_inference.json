@@ -1,0 +1,132 @@
+{
+  "arch": {
+    "args": {
+      "model_type": "DINOv2-base",
+      "freeze_vit": true,
+      "rescale": 0.4375,
+      "vit_ch": 768,
+      "out_ch": 64,
+      "vit_path": "./pretrained_models/dinov2_vitb14_pretrain.pth",
+      "depth_type": [
+        "ce",
+        "ce",
+        "ce",
+        "ce"
+      ],
+      "fusion_type": "cnn",
+      "inverse_depth": true,
+      "base_ch": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "ndepths": [
+        32,
+        16,
+        8,
+        4
+      ],
+      "feat_chs": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "depth_interals_ratio": [
+        4.0,
+        2.67,
+        1.5,
+        1.0
+      ],
+      "alpha_fusion": {
+        "enabled": true,
+        "enabled_stages": [
+          1,
+          2,
+          3
+        ],
+        "hidden_channels": 32,
+        "init_alpha_bias": -2.0,
+        "confidence_high": 0.5,
+        "confidence_low": 0.5,
+        "residual_std_factor": 1.0,
+        "alpha_scale": 1.0,
+        "min_alignment_points": 4
+      },
+      "stage_refine_iters": 10,
+      "stage_refine_reproj_threshold": 0.01,
+      "stage_refine_use_noise": 1,
+      "stage_refine_max_srcs": 0,
+      "decoder_type": "CrossVITDecoder",
+      "dino_cfg": {
+        "use_flash2_dino": false,
+        "softmax_scale": null,
+        "train_avg_length": 762,
+        "cross_interval_layers": 3,
+        "decoder_cfg": {
+          "init_values": 1.0,
+          "prev_values": 0.5,
+          "d_model": 768,
+          "nhead": 12,
+          "attention_type": "Linear",
+          "ffn_type": "ffn",
+          "softmax_scale": "entropy_invariance",
+          "train_avg_length": 762,
+          "self_cross_types": null,
+          "post_norm": false,
+          "pre_norm_query": true,
+          "no_combine_norm": false
+        }
+      },
+      "FMT_config": {
+        "attention_type": "Linear",
+        "base_channel": 8,
+        "d_model": 64,
+        "nhead": 4,
+        "init_values": 1.0,
+        "layer_names": [
+          "self",
+          "cross",
+          "self",
+          "cross"
+        ],
+        "ffn_type": "ffn",
+        "softmax_scale": "entropy_invariance",
+        "train_avg_length": 12185,
+        "attn_backend": "FLASH2",
+        "self_cross_types": null,
+        "post_norm": false,
+        "pre_norm_query": false
+      },
+      "cost_reg_type": [
+        "PureTransformerCostReg",
+        "Normal",
+        "Normal",
+        "Normal"
+      ],
+      "use_pe3d": true,
+      "transformer_config": [
+        {
+          "base_channel": 8,
+          "mid_channel": 64,
+          "num_heads": 4,
+          "down_rate": [
+            2,
+            4,
+            4
+          ],
+          "mlp_ratio": 4,
+          "layer_num": 6,
+          "drop": 0.0,
+          "attn_drop": 0.0,
+          "position_encoding": true,
+          "attention_type": "FLASH2",
+          "softmax_scale": "entropy_invariance",
+          "train_avg_length": 12185,
+          "use_pe_proj": true
+        }
+      ]
+    }
+  }
+}
