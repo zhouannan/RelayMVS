@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayMVS: Relaying Reliable Multi-View Evidence with Monocular Geometry</title>
+  <meta name="citation_title" content="RelayMVS: Relaying Reliable Multi-View Evidence with Monocular Geometry">
+  <meta name="citation_author" content="Annan Zhou">
+  <meta name="citation_author" content="Siyuan You">
+  <meta name="citation_author" content="Zhao Liu">
+  <meta name="citation_author" content="Pengwei Zhou">
+  <meta name="citation_author" content="Xiaosong Wei">
+  <meta name="citation_author" content="Jian Yao">
+  <meta name="citation_author" content="Li Li">
+  <meta name="citation_pdf_url" content="https://zhouannan.github.io/RelayMVS/papers/RelayMVS.pdf">
+  <meta name="description" content="RelayMVS uses monocular surface geometry to combine multi-view evidence. Explore depth comparisons, point clouds and results on DTU, Tanks and Temples, ETH3D and Martine.">
+  <link rel="canonical" href="https://zhouannan.github.io/RelayMVS/">
+  <meta property="og:title" content="RelayMVS: Relaying Reliable Multi-View Evidence with Monocular Geometry">
+  <meta property="og:description" content="Explore depth comparisons and reconstructed point clouds on DTU, Tanks and Temples, ETH3D and Martine.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhouannan.github.io/RelayMVS/">
+  <meta property="og:image" content="https://zhouannan.github.io/RelayMVS/figures/teaser.png?v=9c33113c5e">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="figures/relay.svg">
+  <link rel="stylesheet" href="site.css?v=f66d91ab17">
+  <script src="figures.js?v=v12-a24ce2e2" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+  <symbol id="expand" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5"/></symbol>
+  <symbol id="sheet" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55"><path d="M4 1.7h8L16.5 6v12.3H4ZM11.5 2v5h5M7 10h6.6M7 13.5h6.6"/></symbol>
+  <symbol id="down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 12 12M4 16 16 4"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="figures/relay.svg" alt="" width="44" height="32">RelayMVS</a>
+    <nav aria-label="Page sections">
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+    <a class="repo" href="https://github.com/zhouannan/RelayMVS"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.55 11.55 0 0 0-3.65 22.5c.58.1.79-.25.79-.56v-2.15c-3.21.69-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.26.45-2.29 1.2-3.1-.12-.29-.52-1.47.11-3.06 0 0 .98-.31 3.18 1.18a11.08 11.08 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.75.81 1.2 1.84 1.2 3.1 0 4.44-2.71 5.41-5.29 5.7.42.36.79 1.07.79 2.15v3.16c0 .31.21.67.8.55A11.55 11.55 0 0 0 12 .7Z"/></svg>GitHub</a>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <h1>RelayMVS: Relaying Reliable <span>Multi-View</span> Evidence <br>with Monocular Geometry</h1>
+    <p class="authors"><span>Annan Zhou</span> <span>Siyuan You</span> <span>Zhao Liu</span> <span>Pengwei Zhou</span> <span>Xiaosong Wei</span> <span>Jian Yao</span> <span>Li Li<sup>†</sup></span></p>
+    <p class="affiliation">School of Remote Sensing and Information Engineering, Wuhan University <span><sup>†</sup> Corresponding author</span></p>
+    <div class="paper-links">
+      <a href="papers/RelayMVS.pdf" type="application/pdf"><svg aria-hidden="true"><use href="#sheet"/></svg>Paper</a>
+      <a href="papers/RelayMVS_Appendix.pdf" type="application/pdf"><svg aria-hidden="true"><use href="#sheet"/></svg>Appendix</a>
+      <a href="https://github.com/zhouannan/RelayMVS/blob/main/docs/guide.md"><svg aria-hidden="true"><use href="#sheet"/></svg>Inference guide</a>
+    </div>
+  </div>
+  <figure class="teaser" id="teaser" aria-label="RelayMVS benchmark and depth comparison">
+    <div class="plot">
+      <svg viewBox="0 0 456 348" aria-labelledby="radar-title radar-desc" role="img" id="radar"><title id="radar-title">Five benchmark measures</title><desc id="radar-desc">The outer ring marks RelayMVS. Larger radii indicate stronger results on each axis. The legend selects the scores to display.</desc>
+<polygon class="ring" points="228.00,48.00 357.34,141.97 307.94,294.03 148.06,294.03 98.66,141.97" fill="#f4f8fa"/>
+<polygon class="ring" points="228.00,75.20 331.47,150.38 291.95,272.02 164.05,272.02 124.53,150.38" fill="#fff"/>
+<polygon class="ring" points="228.00,102.40 305.61,158.78 275.96,250.02 180.04,250.02 150.39,158.78" fill="#f4f8fa"/>
+<polygon class="ring" points="228.00,129.60 279.74,167.19 259.98,228.01 196.02,228.01 176.26,167.19" fill="#fff"/>
+<polygon class="ring" points="228.00,156.80 253.87,175.59 243.99,206.01 212.01,206.01 202.13,175.59" fill="#f4f8fa"/>
+<path class="ray" d="M228 184 L228.00 48.00"/>
+<path class="ray" d="M228 184 L357.34 141.97"/>
+<path class="ray" d="M228 184 L307.94 294.03"/>
+<path class="ray" d="M228 184 L148.06 294.03"/>
+<path class="ray" d="M228 184 L98.66 141.97"/>
+<g class="trace m0" data-series="0"><polygon class="line" points="228.00,99.62 295.36,162.11 296.69,278.54 178.30,252.41 143.25,156.46"/>
+<g class="marker" transform="translate(228.00 99.62)"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g>
+<g class="marker" transform="translate(295.36 162.11)"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g>
+<g class="marker" transform="translate(296.69 278.54)"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g>
+<g class="marker" transform="translate(178.30 252.41)"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g>
+<g class="marker" transform="translate(143.25 156.46)"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g>
+</g>
+<g class="trace m1" data-series="1"><polygon class="line" points="228.00,89.50 285.50,165.32 291.06,270.80 176.60,254.75 137.33,154.54"/>
+<g class="marker" transform="translate(228.00 89.50)"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g>
+<g class="marker" transform="translate(285.50 165.32)"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g>
+<g class="marker" transform="translate(291.06 270.80)"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g>
+<g class="marker" transform="translate(176.60 254.75)"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g>
+<g class="marker" transform="translate(137.33 154.54)"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g>
+</g>
+<g class="trace m2" data-series="2"><polygon class="line" points="228.00,76.00 299.00,160.93 301.13,284.65 175.09,256.83 126.98,151.18"/>
+<g class="marker" transform="translate(228.00 76.00)"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="marker" transform="translate(299.00 160.93)"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="marker" transform="translate(301.13 284.65)"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="marker" transform="translate(175.09 256.83)"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
+<g class="marker" transform="translate(126.98 151.18)"><path d="M0 -5 5 0 0 5 -5 0Z"/></g>
+</g>
+<g class="trace m3" data-series="3"><polygon class="line" points="228.00,48.00 357.34,141.97 307.94,294.03 148.06,294.03 98.66,141.97"/>
+<g class="marker" transform="translate(228.00 48.00)"><circle cx="0" cy="0" r="5.2"/></g>
+<g class="marker" transform="translate(357.34 141.97)"><circle cx="0" cy="0" r="5.2"/></g>
+<g class="marker" transform="translate(307.94 294.03)"><circle cx="0" cy="0" r="5.2"/></g>
+<g class="marker" transform="translate(148.06 294.03)"><circle cx="0" cy="0" r="5.2"/></g>
+<g class="marker" transform="translate(98.66 141.97)"><circle cx="0" cy="0" r="5.2"/></g>
+</g>
+<text class="axis" x="228" y="16">DTU Overall</text><text class="value" x="228" y="37">0.260 mm</text>
+<text class="axis" x="404" y="112">ETH3D train</text><text class="value" x="404" y="133">83.53%</text>
+<text class="axis" x="348" y="318">T&amp;T Intermediate</text><text class="value" x="348" y="339">69.70%</text>
+<text class="axis" x="108" y="318">T&amp;T Advanced</text><text class="value" x="108" y="339">46.23%</text>
+<text class="axis" x="51" y="112">ETH3D test</text><text class="value" x="51" y="133">88.12%</text>
+</svg>
+      <div class="legend" role="group" aria-label="Show scores for a method"><button class="m0" type="button" data-series="0" data-values="0.275 mm|79.44%|69.32%|44.63%|86.01%" aria-pressed="false"><svg width="39" height="14" viewBox="0 0 39 14" aria-hidden="true"><path d="M1 7H38" class="line"/><g transform="translate(19 7)" class="marker"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/></g></svg>EC-MVSNet</button>
+<button class="m1" type="button" data-series="1" data-values="0.272 mm|78.79%|69.13%|44.72%|86.29%" aria-pressed="false"><svg width="39" height="14" viewBox="0 0 39 14" aria-hidden="true"><path d="M1 7H38" class="line"/><g transform="translate(19 7)" class="marker"><path d="M0 -4.6 4.4 3.4 -4.4 3.4Z"/></g></svg>SPE-MVS</button>
+<button class="m2" type="button" data-series="2" data-values="0.268 mm|79.68%|69.47%|44.80%|86.78%" aria-pressed="false"><svg width="39" height="14" viewBox="0 0 39 14" aria-hidden="true"><path d="M1 7H38" class="line"/><g transform="translate(19 7)" class="marker"><path d="M0 -5 5 0 0 5 -5 0Z"/></g></svg>BridgeMVS</button>
+<button class="m3" type="button" data-series="3" data-values="0.260 mm|83.53%|69.70%|46.23%|88.12%" aria-pressed="true"><svg width="39" height="14" viewBox="0 0 39 14" aria-hidden="true"><path d="M1 7H38" class="line"/><g transform="translate(19 7)" class="marker"><circle cx="0" cy="0" r="5.2"/></g></svg>RelayMVS</button></div>
+      <span class="sr" id="series-description" aria-live="polite"></span>
+    </div>
+    <div class="pairs">
+      <div class="column-names"><span>Reference image</span><span>MVSFormer++</span><span>RelayMVS</span></div>
+      <button class="sample" data-scene="playground" aria-label="Compare the two depth maps for Playground" aria-haspopup="dialog">
+            <img alt="Swing frame and slide in Playground" src="figures/teaser/playground-image.png?v=23fcea39" width="600" height="480">
+            <img alt="MVSFormer++ depth" src="figures/teaser/playground-base.png?v=23fcea39" width="600" height="480">
+            <img alt="RelayMVS depth" src="figures/teaser/playground-relay.png?v=23fcea39" width="600" height="480">
+            <span class="wipe-icon" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 1v16M6 6 3 9l3 3m8-6 3 3-3 3"/></svg></span>
+          </button><button class="sample" data-scene="horse" aria-label="Compare the two depth maps for Horse" aria-haspopup="dialog">
+            <img alt="A weakly textured pedestal in Horse" src="figures/teaser/horse-image.png?v=23fcea39" width="640" height="512">
+            <img alt="MVSFormer++ depth" src="figures/teaser/horse-base.png?v=23fcea39" width="640" height="512">
+            <img alt="RelayMVS depth" src="figures/teaser/horse-relay.png?v=23fcea39" width="640" height="512">
+            <span class="wipe-icon" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 1v16M6 6 3 9l3 3m8-6 3 3-3 3"/></svg></span>
+          </button>
+      <div class="scale">
+        <span>Playground and Horse</span>
+        <span class="color-scale">Far <i></i> Near</span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="interactive">Select a method to view its scores or a scene to compare depths.</span>
+      <button type="button" aria-haspopup="dialog" class="tool" data-expand data-preview="figures/research/teaser.webp?v=d4ad996d1b" data-name="Benchmark and depth comparison"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button>
+    </figcaption>
+  </figure>
+  <section id="method">
+    <div class="heading"><h2>Method</h2></div>
+    <div class="collection" data-collection="method">
+      <nav class="tabs" aria-label="Method figures"><a href="#method-overview" id="open-method-overview">Overview</a>
+        <a href="#method-tce" id="open-method-tce">TCE</a>
+        <a href="#method-scp" id="open-method-scp">SCP</a>
+        <a href="#method-lsh" id="open-method-lsh">LSH</a></nav>
+      <figure id="method-overview" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Coarse-to-fine depth estimation</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Coarse-to-fine depth estimation"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>RelayMVS combines evidence across views, neighboring pixels and scales. At full resolution, the matching head refines the peak at half the inverse-depth spacing.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Coarse-to-fine depth estimation"><img loading="lazy" decoding="async" src="figures/research/overview.webp?v=f67ee49482" width="4100" height="2050" alt="Four-scale matching pipeline with triangulation, neighborhood voting, surface selection and peak remeasurement."></button>
+      </figure>
+      <figure id="method-tce" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Triangulation-Calibrated Evidence</h3><div class="tools"><a class="tool" href="#studies-evidence">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Triangulation-Calibrated Evidence"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>TCE weights each view by the projected separation of nearby depth hypotheses and estimates pixel reliability from the matches.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Triangulation-Calibrated Evidence"><img loading="lazy" decoding="async" src="figures/research/tce.webp?v=c3ef994aa6" width="4100" height="2051" alt="Two cameras project adjacent hypotheses at different separations. View weighting and the reliability head use the resulting evidence."></button>
+      </figure>
+      <figure id="method-scp" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Structure-Consensus Prior</h3><div class="tools"><a class="tool" href="#studies-horse">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Structure-Consensus Prior"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>SCP uses monocular depth ratios to align neighboring hypotheses on the target ray. Each round updates the depth distributions and voting confidences.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Structure-Consensus Prior"><img loading="lazy" decoding="async" src="figures/research/scp.webp?v=aba737bf3b" width="4100" height="2051" alt="Neighboring depth distributions align on a target ray before voting and confidence updates."></button>
+      </figure>
+      <figure id="method-lsh" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Layered Surface Hand-off</h3><div class="tools"><a class="tool" href="#studies-railings">Ablation</a><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Layered Surface Hand-off"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>At depth boundaries, LSH compares the near and far layers with the interpolated depth to center the next search window.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Layered Surface Hand-off"><img loading="lazy" decoding="async" src="figures/research/lsh.webp?v=c52d9c0cc6" width="4100" height="2051" alt="A foreground railing and a distant wall illustrate how the search center shifts to a supported surface."></button>
+      </figure>
+    </div>
+  </section>
+  <section id="results">
+    <div class="heading"><h2>Benchmark results</h2></div>
+    <div class="table-picker" role="group" aria-label="Select benchmark columns" data-controls="bench">
+      <button aria-pressed="true" data-which="dtu">DTU</button><button aria-pressed="false" data-which="tanks">T&amp;T</button><button aria-pressed="false" data-which="eth">ETH3D</button>
+    </div>
+    <div class="table-frame" tabindex="0" role="region" aria-label="Scrollable benchmark results">
+      <table id="bench">
+        <caption class="sr">Benchmark results by method. Lower DTU distance and higher F-scores are better.</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2"><button data-sort="0">Method</button><span class="venue">Venue and year</span></th><th scope="col">DTU</th><th colspan="2" scope="colgroup">Tanks and Temples</th><th colspan="2" scope="colgroup">ETH3D at 2 cm</th></tr>
+          <tr><th scope="col"><button data-sort="1">Overall ↓</button></th><th scope="col"><button data-sort="2"><span class="long-label">Intermediate</span><span class="short-label">Inter.</span> ↑</button></th><th scope="col"><button data-sort="3"><span class="long-label">Advanced</span><span class="short-label">Adv.</span> ↑</button></th><th scope="col"><button data-sort="4">Train ↑</button></th><th scope="col"><button data-sort="5">Test ↑</button></th></tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content_CVPR_2020/html/Gu_Cascade_Cost_Volume_for_High-Resolution_Multi-View_Stereo_and_Stereo_Matching_CVPR_2020_paper.html">CasMVSNet</a> <span class="venue">CVPR 2020</span></th><td>0.355</td><td>56.84</td><td>31.12</td><td class="na">—</td><td class="na">—</td></tr>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/CVPR2022/html/Ding_TransMVSNet_Global_Context-Aware_Multi-View_Stereo_Network_With_Transformers_CVPR_2022_paper.html">TransMVSNet</a> <span class="venue">CVPR 2022</span></th><td>0.305</td><td>63.52</td><td>37.00</td><td class="na">—</td><td class="na">—</td></tr>
+            <tr><th scope="row"><a href="https://mlanthology.org/tmlr/2022/cao2022tmlr-mvsformer/">MVSFormer</a> <span class="venue">TMLR 2022</span></th><td>0.289</td><td>66.37</td><td>40.87</td><td>73.44</td><td>82.85</td></tr>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/CVPR2023/html/Zhang_GeoMVSNet_Learning_Multi-View_Stereo_With_Geometry_Perception_CVPR_2023_paper.html">GeoMVSNet</a> <span class="venue">CVPR 2023</span></th><td>0.295</td><td>65.89</td><td>41.52</td><td class="na">—</td><td class="na">—</td></tr>
+            <tr class="base"><th scope="row"><a href="https://iclr.cc/virtual/2024/poster/17493">MVSFormer++</a> <span class="venue">ICLR 2024</span></th><td>0.281</td><td>67.03</td><td>41.70</td><td class="na">—</td><td>82.99</td></tr>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/CVPR2024/html/Wu_GoMVS_Geometrically_Consistent_Cost_Aggregation_for_Multi-View_Stereo_CVPR_2024_paper.html">GoMVS</a> <span class="venue">CVPR 2024</span></th><td>0.287</td><td>66.44</td><td>43.07</td><td>79.16</td><td>85.91</td></tr>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Jiang_MonoMVSNet_Monocular_Priors_Guided_Multi-View_Stereo_Network_ICCV_2025_paper.html">MonoMVSNet</a> <span class="venue">ICCV 2025</span></th><td>0.278</td><td>68.63</td><td>43.58</td><td class="na">—</td><td>76.49</td></tr>
+            <tr><th scope="row"><a href="https://ojs.aaai.org/index.php/AAAI/article/view/37972">EC-MVSNet</a> <span class="venue">AAAI 2026</span></th><td>0.275</td><td>69.32</td><td>44.63</td><td>79.44</td><td>86.01</td></tr>
+            <tr><th scope="row"><a href="https://openaccess.thecvf.com/content/CVPR2026/html/Wang_SPE-MVS_Spatial_Position_Encoding_Enhanced_Multi-View_Stereo_with_Monocular_Depth_CVPR_2026_paper.html">SPE-MVS</a> <span class="venue">CVPR 2026</span></th><td>0.272</td><td>69.13</td><td>44.72</td><td>78.79</td><td>86.29</td></tr>
+            <tr><th scope="row"><a href="https://arxiv.org/abs/2612.16250">LG-MVSNet</a> <span class="venue">arXiv 2026</span></th><td>0.270</td><td>69.47</td><td>45.03</td><td class="na">—</td><td class="na">—</td></tr>
+            <tr><th scope="row"><a href="https://arxiv.org/abs/2611.30787">BridgeMVS</a> <span class="venue">NeurIPS 2026</span></th><td>0.268</td><td>69.47</td><td>44.80</td><td>79.68</td><td>86.78</td></tr>
+            <tr><th scope="row"><a href="https://arxiv.org/abs/2611.30787">BridgeMVS (HR)</a> <span class="venue">NeurIPS 2026</span></th><td>0.262</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+            <tr class="ours"><th scope="row"><a href="#method">RelayMVS</a></th><td><a href="data/dtu.csv" download>0.260</a></td><td>69.70</td><td>46.23</td><td><a href="data/eth3d.csv" download>83.53</a></td><td><a href="https://www.eth3d.net/result_details?id=2836">88.12</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="measure">DTU overall distance (mm) · Tanks and Temples F-score (%) · ETH3D F1 at 2 cm (%) · HR = high-resolution training</p>
+    <div class="files">
+      <span>Benchmark data</span>
+      <a href="data/dtu.csv" download>DTU</a>
+      <a href="data/tanks-and-temples.csv?v=e2aa93d145" download>Tanks and Temples</a>
+      <a href="data/eth3d.csv" download>ETH3D</a>
+    </div>
+    <div class="subheading" id="comparisons"><h2>Reconstruction quality</h2></div>
+    <div class="collection" data-collection="comparisons">
+      <nav class="tabs" aria-label="Reconstruction comparisons"><a href="#comparisons-handle" id="open-comparisons-handle">DTU</a>
+        <a href="#comparisons-museum" id="open-comparisons-museum">Tanks and Temples</a>
+        <a href="#comparisons-terrace" id="open-comparisons-terrace">ETH3D</a>
+        <a href="#comparisons-regions" id="open-comparisons-regions">Martine errors</a>
+        <a href="#comparisons-curves" id="open-comparisons-curves">Martine curves</a></nav>
+      <figure id="comparisons-handle" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Depth around a handle</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Depth around a handle"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>DTU scan 11, views 2 and 5. The crops show the gap under the handle and its junction with the mounting plate.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Depth around a handle"><img loading="lazy" decoding="async" src="figures/research/handle.webp?v=2c97d16821" width="3200" height="816" alt="Two views comparing the estimated shape of the handle on DTU scan 11."></button>
+      </figure>
+      <figure id="comparisons-museum" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Museum and Horse</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Museum and Horse"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>Color indicates the distance from each laser scan point to the nearest reconstructed point.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Museum and Horse"><img loading="lazy" decoding="async" src="figures/research/museum.webp?v=89771e6e74" width="3200" height="1032" alt="Full-scene reconstruction error maps for Museum at 10 mm and Horse at 3 mm."></button>
+      </figure>
+      <figure id="comparisons-terrace" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Terrace 2</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Terrace 2"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The crops show the bicycle handlebars and the chair back.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Terrace 2"><img loading="lazy" decoding="async" src="figures/research/terrace.webp?v=513f211886" width="3200" height="1350" alt="Point clouds from a common viewpoint on ETH3D Terrace 2."></button>
+      </figure>
+      <figure id="comparisons-regions" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Thin wires and weakly textured surfaces</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Thin wires and weakly textured surfaces"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The boxes in view 004 mark the evaluation regions. Gray pixels fall outside the masks.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Thin wires and weakly textured surfaces"><img loading="lazy" decoding="async" src="figures/research/regions.webp?v=a483324c32" width="3600" height="2767" alt="Absolute depth errors on Whisk, Grid, Candle and Bowl."></button>
+      </figure>
+      <figure id="comparisons-curves" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Depth accuracy across error thresholds</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Depth accuracy across error thresholds"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The inlier ratio is the fraction of annotated pixels within each depth error threshold.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Depth accuracy across error thresholds"><img loading="lazy" decoding="async" src="figures/research/curves.webp?v=9cf653e2c0" width="2750" height="756" alt="Inlier ratios for five methods on the four Martine objects."></button>
+      </figure>
+    </div>
+  </section>
+  <section id="ablations">
+    <div class="heading"><h2>Ablations on Tanks and Temples</h2></div>
+    <div class="table-frame" tabindex="0" role="region" aria-label="Tanks and Temples component ablations">
+      <table id="ablation-table">
+        <caption class="sr">Table IV. Mean F-score (%) on each split of Tanks and Temples. Higher scores are better.</caption>
+        <thead>
+          <tr><th scope="col">Configuration</th><th scope="col">TCE</th><th scope="col">SCP</th><th scope="col">LSH</th><th scope="col">Remeasurement</th><th scope="col"><span class="long-label">Intermediate</span><span class="short-label">Inter.</span> ↑</th><th scope="col"><span class="long-label">Advanced</span><span class="short-label">Adv.</span> ↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">MVSFormer++</th><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td>67.03</td><td>41.70</td></tr>
+          <tr><th scope="row">w/o TCE</th><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td>69.15</td><td>45.64</td></tr>
+          <tr><th scope="row">w/o SCP</th><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td>68.85</td><td>45.15</td></tr>
+          <tr><th scope="row">w/o LSH and remeasurement</th><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td>69.05</td><td>44.40</td></tr>
+          <tr><th scope="row">w/o LSH</th><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="na"><span class="sr">Off</span><span aria-hidden="true">—</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td>69.31</td><td>45.39</td></tr>
+          <tr class="ours"><th scope="row">RelayMVS (full)</th><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td class="on"><span class="sr">Enabled</span><span aria-hidden="true">✓</span></td><td>69.70</td><td>46.23</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="files">
+      <span>Mean F-score (%) · Table IV</span>
+      <a href="data/ablations.csv?v=6d2b65265c" download>Per-scene scores (CSV)</a>
+    </div>
+    <div class="collection" data-collection="studies">
+      <nav class="tabs" aria-label="Component ablations"><a href="#studies-evidence" id="open-studies-evidence">TCE</a>
+        <a href="#studies-horse" id="open-studies-horse">SCP</a>
+        <a href="#studies-railings" id="open-studies-railings">LSH</a></nav>
+      <figure id="studies-evidence" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>View weighting and reliability</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge View weighting and reliability"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The crops show a vertical support in Train, a decorative urn in Palace and a curved handrail in Ballroom.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View View weighting and reliability"><img loading="lazy" decoding="async" src="figures/research/evidence.webp?v=8a990e8f71" width="3200" height="1496" alt="Depth and confidence with and without TCE on three Tanks and Temples scenes."></button>
+      </figure>
+      <figure id="studies-horse" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Consensus on weakly textured and reflective surfaces</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Consensus on weakly textured and reflective surfaces"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The crops show the recessed panel, the reflected hoof and the gap between the hind leg and tail.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Consensus on weakly textured and reflective surfaces"><img loading="lazy" decoding="async" src="figures/research/horse.webp?v=a6421a3810" width="3200" height="1886" alt="Horse depth estimates with and without structure-guided propagation."></button>
+      </figure>
+      <figure id="studies-railings" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Preserving thin structures across scales</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Preserving thin structures across scales"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The handrail in Train and the swing frame in Playground cross depth boundaries.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Preserving thin structures across scales"><img loading="lazy" decoding="async" src="figures/research/railings.webp?v=c9455f10a0" width="3200" height="1166" alt="Depth crops with and without layered surface selection."></button>
+      </figure>
+    </div>
+  </section>
+  <section id="supplement">
+    <div class="heading"><h2>Supplementary comparisons</h2></div>
+    <div class="collection" data-collection="supplement">
+      <nav class="tabs" aria-label="Supplementary analyses and depth maps"><a href="#supplement-order" id="open-supplement-order">Depth ordering</a>
+        <a href="#studies-ranking" id="open-studies-ranking">Reliability</a>
+        <a href="#studies-consensus" id="open-studies-consensus">Propagation</a>
+        <a href="#comparisons-tanks" id="open-comparisons-tanks">T&amp;T depth</a>
+        <a href="#comparisons-pipes" id="open-comparisons-pipes">ETH3D depth</a></nav>
+      <figure id="supplement-order" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Local depth ordering on ETH3D</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Local depth ordering on ETH3D"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>RelayMVS places B in front of A, matching the ground truth.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Local depth ordering on ETH3D"><img loading="lazy" decoding="async" src="figures/research/order.webp?v=8b6598c56f" width="2750" height="1899" alt="Three paired samples show the relative depth of points A and B."></button>
+      </figure>
+      <figure id="studies-ranking" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Ranking depth estimates on ETH3D</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Ranking depth estimates on ETH3D"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The maps show the top 50% of pixels ranked by peak probability or TCE reliability.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Ranking depth estimates on ETH3D"><img loading="lazy" decoding="async" src="figures/research/ranking.webp?v=8b7fe62609" width="2750" height="1263" alt="Selected pixels and outlier rates under two confidence rankings."></button>
+      </figure>
+      <figure id="studies-consensus" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Updating evidence on Horse and Pipes</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Updating evidence on Horse and Pipes"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>SCP updates both depth distributions and voting confidences at each round.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Updating evidence on Horse and Pipes"><img loading="lazy" decoding="async" src="figures/research/consensus.webp?v=93f2f80d1f" width="2750" height="1478" alt="Intermediate estimates with fixed evidence and iterative updates on Horse and Pipes."></button>
+      </figure>
+      <figure id="comparisons-tanks" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Depth on Tanks and Temples</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Depth on Tanks and Temples"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The crops compare the swings in Playground, the locomotive handrail in Train and the raised detail in Horse.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Depth on Tanks and Temples"><img loading="lazy" decoding="async" src="figures/research/tanks.webp?v=57b841e057" width="3200" height="1203" alt="Depth comparisons on Playground, Train and Horse."></button>
+      </figure>
+      <figure id="comparisons-pipes" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Depth on ETH3D</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Depth on ETH3D"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>The crops show neighboring pipes and their bends, the wall behind the desks in Office and the metal frame in Courtyard.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Depth on ETH3D"><img loading="lazy" decoding="async" src="figures/research/pipes.webp?v=869ff8d768" width="3200" height="1229" alt="Depth comparisons on Pipes, Office and Courtyard."></button>
+      </figure>
+    </div>
+  </section>
+  <section id="gallery">
+    <div class="heading"><h2>Point cloud gallery</h2></div>
+    <div class="collection" data-collection="gallery">
+      <nav class="tabs" aria-label="Reconstruction gallery"><a href="#gallery-dtu" id="open-gallery-dtu">DTU</a>
+        <a href="#gallery-tnt" id="open-gallery-tnt">Tanks and Temples</a>
+        <a href="#gallery-training" id="open-gallery-training">ETH3D train</a>
+        <a href="#gallery-test" id="open-gallery-test">ETH3D test</a>
+        <a href="#gallery-martine" id="open-gallery-martine">Martine</a></nav>
+      <figure id="gallery-dtu" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>DTU test scans</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge DTU test scans"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>22 test scans · Overall error (mm)</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View DTU test scans"><img loading="lazy" decoding="async" src="figures/research/dtu.webp?v=d992d23f98" width="3600" height="2300" alt="RelayMVS point clouds and distances for 22 DTU test scans."></button>
+      </figure>
+      <figure id="gallery-tnt" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Tanks and Temples reconstructions</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Tanks and Temples reconstructions"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>Intermediate 69.70% · Advanced 46.23%</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Tanks and Temples reconstructions"><img loading="lazy" decoding="async" src="figures/research/tnt.webp?v=6f6b39307f" width="3600" height="3225" alt="Fourteen reconstructions with per-scene F-scores."></button>
+      </figure>
+      <figure id="gallery-training" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>ETH3D training scenes</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge ETH3D training scenes"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>13 scenes · 83.53% F1 at 2 cm</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View ETH3D training scenes"><img loading="lazy" decoding="async" src="figures/research/training.webp?v=36d52b5a98" width="3200" height="1620" alt="Point clouds and F1 scores for the ETH3D training split."></button>
+      </figure>
+      <figure id="gallery-test" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>ETH3D test scenes</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge ETH3D test scenes"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>12 scenes · 88.12% F1 at 2 cm</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View ETH3D test scenes"><img loading="lazy" decoding="async" src="figures/research/test.webp?v=d76df102f9" width="3200" height="1483" alt="Point clouds and F1 scores for the ETH3D test split."></button>
+      </figure>
+      <figure id="gallery-martine" class="plate">
+        <figcaption>
+          <div class="fig-title"><h3>Fused point clouds on Martine</h3><div class="tools"><button type="button" aria-haspopup="dialog" class="tool expand" data-expand aria-label="Enlarge Fused point clouds on Martine"><svg width="15" height="15" aria-hidden="true"><use href="#expand"/></svg>Zoom</button></div></div>
+          <p>Whisk, Grid, Candle and Bowl from reference view 004.</p>
+        </figcaption>
+        <button type="button" aria-haspopup="dialog" data-expand aria-label="View Fused point clouds on Martine"><img loading="lazy" decoding="async" src="figures/research/martine.webp?v=c4577ad69f" width="3200" height="2179" alt="Whisk, Grid, Candle and Bowl rendered from the reference camera after multi-view fusion."></button>
+      </figure>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <strong>RelayMVS</strong>
+    <a href="https://github.com/zhouannan/RelayMVS">Source code</a>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<dialog id="viewer" aria-labelledby="view-title">
+  <div class="toolbar">
+    <h2 id="view-title"></h2>
+    <div class="tools">
+      <button id="minus" aria-label="Zoom out">−</button>
+      <button id="fit" aria-label="Fit figure to window">Fit</button>
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button data-dismiss autofocus aria-label="Close figure"><svg width="19" height="19"><use href="#close"/></svg></button>
+    </div>
+  </div>
+  <div class="viewport" tabindex="0" aria-label="Zoomed figure. Scroll or drag to pan."><img id="detail" alt=""></div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compare-title">
+  <div class="toolbar">
+    <h2 id="compare-title"></h2>
+    <button data-dismiss aria-label="Close comparison" autofocus><svg width="19" height="19"><use href="#close"/></svg></button>
+  </div>
+  <div class="swipe">
+    <img class="second" alt="RelayMVS depth" width="600" height="480">
+    <img class="first" alt="MVSFormer++ depth" width="600" height="480">
+    <div class="names" aria-hidden="true"><span>MVSFormer++</span><span>RelayMVS</span></div>
+    <div class="split" aria-hidden="true"><span>‹ ›</span></div>
+    <input type="range" min="0" max="100" value="50" aria-label="Share of MVSFormer++ depth shown on the left">
+  </div>
+  <div class="scale"><span>Drag to compare</span><span class="color-scale">Far <i></i> Near</span></div>
+</dialog>
+</body>
+</html>

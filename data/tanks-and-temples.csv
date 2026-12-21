@@ -1,0 +1,17 @@
+split,scene,best_f_score_pct
+Intermediate,Family,82.12
+Intermediate,Francis,71.73
+Intermediate,Horse,69.89
+Intermediate,Lighthouse,72.62
+Intermediate,M60,66.38
+Intermediate,Panther,68.61
+Intermediate,Playground,64.57
+Intermediate,Train,61.69
+Intermediate,Mean,69.70
+Advanced,Auditorium,36.19
+Advanced,Ballroom,49.33
+Advanced,Courtroom,42.57
+Advanced,Museum,60.10
+Advanced,Palace,37.19
+Advanced,Temple,52.01
+Advanced,Mean,46.23
